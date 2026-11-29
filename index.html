@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="theme-color" content="#1a1c1b">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Мое кладбище">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="64x64" href="./icons/favicon-64.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+    <title>Мое маленькое кладбище</title>
+    <style>
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { margin: 0; overflow: hidden; background: #1a1718; font-family: 'Segoe UI', Tahoma, sans-serif; color: #eceff1; touch-action: none; }
+
+        #restore-ui-btn {
+            position: absolute; top: 12px; right: 12px; z-index: 45;
+            display: none;
+            background: rgba(24, 28, 26, 0.92);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 10px;
+            padding: 10px 16px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        body.hud-hidden #top-bar,
+        body.hud-hidden #cabinet,
+        body.hud-hidden #weather-box {
+            display: none !important;
+        }
+        body.hud-hidden #restore-ui-btn {
+            display: block;
+        }
+
+        #top-bar {
+            position: absolute; top: 12px; left: 12px; right: 12px; z-index: 25;
+            display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; justify-content: space-between;
+            pointer-events: none;
+        }
+        .panel {
+            pointer-events: auto;
+            background: rgba(24, 28, 26, 0.92);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            backdrop-filter: blur(8px);
+            border-radius: 12px;
+            padding: 10px 14px;
+            box-shadow: 0 6px 22px rgba(0, 0, 0, 0.48);
+        }
+        .panel-header {
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        }
+        .app-title {
+            font-size: 14px; font-weight: 700; color: #fff; letter-spacing: 0.2px;
+        }
+        .toggle-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: #eceff1;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 6px 11px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            min-height: 36px;
+            white-space: nowrap;
+        }
+        .toggle-btn:hover { background: rgba(255, 255, 255, 0.18); }
+
+        #switcher-wrap { display: flex; flex-direction: column; gap: 8px; }
+        #switcher-body { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 6px; }
+        #switcher-body label { font-size: 12.5px; color: #b0bec5; display: block; margin-bottom: 4px; }
+
+        select, input[type="text"] {
+            background: #1b201e; color: #fff; border: 1px solid #455a64;
+            border-radius: 8px; padding: 8px 11px; font-size: 14px; outline: none;
+            min-height: 40px;
+        }
+        select:focus, input[type="text"]:focus { border-color: #4db6ac; }
+
+        .btn {
+            background: #2c3834; color: #fff; border: 1px solid #4f635d;
+            border-radius: 8px; padding: 8px 13px; font-size: 13.5px; font-weight: 500;
+            cursor: pointer; transition: background 0.15s; min-height: 40px;
+            white-space: nowrap;
+        }
+        .btn:hover { background: #3a4a45; }
+        .btn.primary { background: #2e7d32; border-color: #388e3c; font-weight: 600; }
+        .btn.primary:hover { background: #388e3c; }
+        .btn.ideal { background: #5d4037; border-color: #ffb300; color: #ffe082; font-weight: 600; }
+        .btn.ideal:hover { background: #6d4c41; }
+
+        #actions-panel { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+        #mode-badge {
+            font-size: 12px; padding: 5px 10px; border-radius: 999px; font-weight: 600;
+            display: inline-block;
+        }
+        .mode-owner { background: rgba(46, 125, 50, 0.28); color: #a5d6a7; border: 1px solid #66bb6a; }
+        .mode-guest { background: rgba(120, 144, 156, 0.22); color: #cfd8dc; border: 1px solid #78909c; }
+        .mode-ideal { background: rgba(255, 179, 0, 0.24); color: #ffe082; border: 1px solid #ffca28; }
+
+        #cabinet {
+            position: absolute; bottom: 12px; left: 12px; width: 355px; max-width: calc(100vw - 24px);
+            z-index: 25;
+        }
+        .cab-head { display: flex; align-items: center; gap: 12px; }
+        #avatar-preview {
+            width: 52px; height: 52px; border-radius: 50%; object-fit: cover;
+            border: 2px solid #80cbc4; background: #263238; flex-shrink: 0;
+        }
+        .cab-names { min-width: 0; flex: 1; }
+        .cab-real-name { font-size: 15.5px; font-weight: 700; color: #fff; }
+        .cab-nick-line { font-size: 12.5px; color: #80cbc4; margin-top: 2px; }
+        .badges-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+        .overplan-pill {
+            display: inline-block; padding: 2px 8px; border-radius: 5px;
+            font-size: 11.5px; font-weight: 600;
+            background: rgba(255, 193, 7, 0.18); color: #ffe082; border: 1px solid rgba(255, 213, 79, 0.45);
+        }
+        .coins-pill {
+            display: inline-block; padding: 2px 8px; border-radius: 5px;
+            font-size: 12px; font-weight: 700;
+            background: rgba(255, 179, 0, 0.22); color: #ffd54f; border: 1px solid rgba(255, 202, 40, 0.55);
+        }
+
+        #cabinet-body { margin-top: 10px; }
+
+        .stats-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 7px;
+            margin: 8px 0 10px; font-size: 12.5px;
+        }
+        .stat-box {
+            background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 7px; padding: 7px 9px;
+        }
+        .stat-label { color: #90a4ae; font-size: 11.5px; }
+        .stat-val { color: #fff; font-weight: 600; margin-top: 2px; font-size: 13px; }
+
+        #owner-edit-box {
+            margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        .edit-row { display: flex; gap: 8px; margin-bottom: 8px; }
+        .edit-row input { flex: 1; min-width: 0; }
+
+        #weather-box {
+            position: absolute; bottom: 12px; right: 12px; width: 280px; z-index: 25;
+            font-size: 13px;
+        }
+        .weather-title { font-weight: 700; font-size: 13.5px; color: #fff; }
+        #weather-body { margin-top: 8px; }
+        .weather-row { display: flex; justify-content: space-between; margin: 5px 0; color: #cfd8dc; }
+
+        #toggle-weather-mobile-btn { display: none; }
+
+        #toast {
+            position: absolute; top: 76px; right: 14px; z-index: 40;
+            background: rgba(25, 30, 28, 0.95); border-left: 4px solid #4db6ac;
+            padding: 10px 14px; border-radius: 8px; font-size: 13.5px; display: none;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+        }
+
+        @media (max-width: 768px) {
+            #top-bar { top: 8px; left: 8px; right: 8px; gap: 8px; }
+            .panel { padding: 10px 12px; border-radius: 12px; }
+            .app-title { font-size: 15px; }
+
+            #switcher-wrap { width: 100%; }
+            #switcher-body { flex-direction: column; align-items: stretch; gap: 10px; margin-top: 8px; }
+            #switcher-body > div { width: 100%; }
+            #switcher-body label { font-size: 13.5px; }
+
+            select, input[type="text"] {
+                width: 100%;
+                min-height: 46px;
+                font-size: 16px;
+                padding: 10px 12px;
+            }
+            .btn {
+                min-height: 46px;
+                font-size: 14.5px;
+                padding: 10px 12px;
+            }
+            .toggle-btn {
+                min-height: 40px;
+                font-size: 14px;
+                padding: 8px 12px;
+            }
+
+            #actions-panel {
+                width: 100%;
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 8px;
+            }
+            #toggle-weather-mobile-btn { display: block; }
+
+            #cabinet {
+                left: 8px; right: 8px; bottom: 8px;
+                width: auto; max-width: none;
+                max-height: 62vh;
+                overflow-y: auto;
+            }
+            #avatar-preview { width: 54px; height: 54px; }
+            .cab-real-name { font-size: 16.5px; }
+            .cab-nick-line { font-size: 13.5px; }
+            .coins-pill { font-size: 13px; padding: 3px 9px; }
+            .stats-grid { gap: 8px; }
+            .stat-label { font-size: 12.5px; }
+            .stat-val { font-size: 14.5px; }
+
+            #weather-box {
+                left: 8px; right: 8px; bottom: 92px;
+                width: auto; display: none;
+                font-size: 14.5px;
+            }
+            #weather-box.mobile-open {
+                display: block;
+            }
+            #restore-ui-btn {
+                top: 10px; right: 10px;
+                min-height: 46px;
+                font-size: 15px;
+                padding: 10px 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button type="button" id="restore-ui-btn">☰ Показать меню</button>
+
+    <div id="top-bar">
+        <div id="switcher-wrap" class="panel">
+            <div class="panel-header">
+                <span class="app-title">🪦 Мое маленькое кладбище</span>
+                <div style="display:flex; gap:6px;">
+                    <button type="button" class="toggle-btn" id="toggle-switcher-btn">Меню ▼</button>
+                    <button type="button" class="toggle-btn" id="hide-all-btn" title="Убрать весь интерфейс">👁</button>
+                </div>
+            </div>
+            <div id="switcher-body">
+                <div>
+                    <label for="me-select">Я (мой кабинет):</label>
+                    <select id="me-select"></select>
+                </div>
+                <div>
+                    <label for="view-select">Смотрю участок:</label>
+                    <select id="view-select"></select>
+                </div>
+                <div>
+                    <label for="sheet-select">Месяц (вкладка):</label>
+                    <div style="display:flex; gap:6px; align-items:center;">
+                        <button type="button" class="btn" id="prev-month-btn" title="Предыдущий месяц" style="padding:8px 11px;">◀</button>
+                        <select id="sheet-select">
+                            <option value="Октябрь">Октябрь</option>
+                            <option value="Ноябрь" selected>Ноябрь</option>
+                            <option value="Декабрь">Декабрь</option>
+                        </select>
+                        <button type="button" class="btn" id="next-month-btn" title="Следующий месяц" style="padding:8px 11px;">▶</button>
+                    </div>
+                </div>
+                <div>
+                    <span id="mode-badge" class="mode-owner">Мой участок</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="actions-panel" class="panel">
+            <button type="button" class="btn primary" id="install-pwa-btn" style="display:none;">📲 Установить</button>
+            <button type="button" class="btn ideal" id="ideal-plot-btn">★ Идеальный</button>
+            <button type="button" class="btn" id="my-plot-btn">🏠 Мой участок</button>
+            <button type="button" class="btn" id="reset-cam-btn">🎥 Обзор</button>
+            <button type="button" class="btn" id="sync-btn">🔄 Обновить</button>
+            <button type="button" class="btn" id="toggle-weather-mobile-btn">⛅ Погода</button>
+        </div>
+    </div>
+
+    <div id="cabinet" class="panel">
+        <div class="cab-head">
+            <img id="avatar-preview" alt="Аватар">
+            <div class="cab-names">
+                <div class="cab-real-name" id="cab-real-name">—</div>
+                <div class="cab-nick-line" id="cab-nick-display">Ник не задан</div>
+                <div class="badges-row">
+                    <span id="coins-badge" class="coins-pill">🪙 0 монет</span>
+                    <span id="overplan-badge" class="overplan-pill" style="display:none;"></span>
+                </div>
+            </div>
+            <button type="button" class="toggle-btn" id="toggle-cabinet-btn">Скрыть ▼</button>
+        </div>
+
+        <div id="cabinet-body">
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-label">План по камням / Место</div>
+                    <div class="stat-val" id="st-index">—</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Памятники (рез / план)</div>
+                    <div class="stat-val" id="st-monuments">—</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Ср. чек (камень)</div>
+                    <div class="stat-val" id="st-avg">—</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Ограды / Благоустр.</div>
+                    <div class="stat-val" id="st-extras">—</div>
+                </div>
+            </div>
+
+            <div id="owner-edit-box">
+                <div class="edit-row">
+                    <input type="text" id="nick-input" maxlength="24" placeholder="Ваш ник в кабинете...">
+                    <button type="button" class="btn primary" id="save-nick-btn">Сохранить</button>
+                </div>
+                <button type="button" class="btn" id="avatar-btn" style="width:100%;">🖼 Загрузить аватар</button>
+                <input type="file" id="avatar-file" accept="image/*" style="display:none;">
+            </div>
+            <div id="guest-note" style="display:none; font-size:12.5px; color:#90a4ae; margin-top:8px;">
+                Режим просмотра чужого участка: редактирование доступно только в своём кабинете.
+            </div>
+        </div>
+    </div>
+
+    <div id="weather-box" class="panel">
+        <div class="panel-header">
+            <span class="weather-title">Состояние участка и погоды</span>
+            <button type="button" class="toggle-btn" id="toggle-weather-btn">Скрыть ▼</button>
+        </div>
+        <div id="weather-body">
+            <div class="weather-row"><span>Выполнение плана (камни):</span><strong id="w-pct">0%</strong></div>
+            <div class="weather-row"><span>Небо и солнце:</span><strong id="w-sky">Рассвет</strong></div>
+            <div class="weather-row"><span>Облачность (место в рейтинге):</span><strong id="w-clouds">Ясно</strong></div>
+            <div class="weather-row"><span>Поле / трава:</span><strong id="w-ground">Земля</strong></div>
+        </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+    <script type="module" src="./app.js"></script>
+</body>
+</html>
+<!-- Конец файла index.html -->

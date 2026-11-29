@@ -1,0 +1,32 @@
+{
+  "name": "Мое маленькое кладбище — 3D-рейтинг",
+  "short_name": "Мое кладбище",
+  "description": "Интерактивный 3D-рейтинг менеджеров по продажам с погодой, показателями KPI и игровыми монетками.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#7c929e",
+  "theme_color": "#7c929e",
+  "lang": "ru",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
