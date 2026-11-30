@@ -1606,6 +1606,88 @@ import * as THREE from 'three';
             return { fb, curbs: [leftBar, rightBar, frontBar], innerBed, flowersGroup };
         }
 
+        function buildStandaloneImprovementGroup(seed) {
+            const rand = mulberry32(seed);
+            const g = new THREE.Group();
+
+            // Аккуратная плиточная или отсыпанная площадка (1.52 x 2.48 — в габарите стандартного слота)
+            const basePad = new THREE.Mesh(tileGeo, stdTileMat);
+            basePad.position.y = -0.01;
+            basePad.receiveShadow = true;
+            g.add(basePad);
+
+            // Невысокий бордюрный контур цветника по центру площадки
+            const zStart = -0.58;
+            const zEnd = 0.62;
+            const length = zEnd - zStart;
+            const zMid = (zStart + zEnd) / 2;
+            const halfW = 0.44;
+            const barThick = 0.085;
+            const barH = 0.13;
+
+            const leftB = new THREE.Mesh(new THREE.BoxGeometry(barThick, barH, length), stdCurbMat);
+            leftB.position.set(-halfW, barH / 2, zMid);
+            leftB.castShadow = true;
+            leftB.receiveShadow = true;
+
+            const rightB = new THREE.Mesh(new THREE.BoxGeometry(barThick, barH, length), stdCurbMat);
+            rightB.position.set(halfW, barH / 2, zMid);
+            rightB.castShadow = true;
+            rightB.receiveShadow = true;
+
+            const topB = new THREE.Mesh(new THREE.BoxGeometry(halfW * 2 - barThick, barH, barThick), stdCurbMat);
+            topB.position.set(0, barH / 2, zStart + barThick / 2);
+            topB.castShadow = true;
+            topB.receiveShadow = true;
+
+            const botB = new THREE.Mesh(new THREE.BoxGeometry(halfW * 2 - barThick, barH, barThick), stdCurbMat);
+            botB.position.set(0, barH / 2, zEnd - barThick / 2);
+            botB.castShadow = true;
+            botB.receiveShadow = true;
+
+            // Внутренняя отсыпка/земля
+            const useLightGravel = rand() > 0.45;
+            const innerFillMat = useLightGravel
+                ? new THREE.MeshStandardMaterial({ color: 0x9ea5a8, roughness: 0.9, metalness: 0.03 })
+                : stdSoilMat;
+            const innerFill = new THREE.Mesh(
+                new THREE.BoxGeometry(halfW * 2 - barThick * 1.7, 0.06, length - barThick * 1.7),
+                innerFillMat
+            );
+            innerFill.position.set(0, 0.035, zMid);
+            innerFill.receiveShadow = true;
+
+            g.add(leftB, rightB, topB, botB, innerFill);
+
+            // Скромная естественная посадка: 2–3 невысоких полевых кустика/цветка внутри цветника (без пафоса витрины)
+            const stemMat = new THREE.MeshStandardMaterial({ color: 0x456e32, roughness: 0.92 });
+            const blossomCols = [0xede7d5, 0xe8d595, 0xdce3d5];
+            const plantCount = 2 + Math.floor(rand() * 2);
+            for (let p = 0; p < plantCount; p++) {
+                const pz = zStart + 0.34 + p * 0.32 + (rand() - 0.5) * 0.06;
+                const px = (rand() - 0.5) * 0.24;
+                const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.075 + rand() * 0.025, 7, 6), stemMat);
+                tuft.position.set(px, 0.10, pz);
+                tuft.scale.set(1.25, 0.72, 1.25);
+                tuft.castShadow = true;
+                g.add(tuft);
+
+                if (rand() > 0.3) {
+                    const bud = new THREE.Mesh(
+                        new THREE.SphereGeometry(0.032, 6, 6),
+                        new THREE.MeshStandardMaterial({
+                            color: blossomCols[Math.floor(rand() * blossomCols.length)],
+                            roughness: 0.75
+                        })
+                    );
+                    bud.position.set(px + (rand() - 0.5) * 0.04, 0.155, pz);
+                    g.add(bud);
+                }
+            }
+
+            return g;
+        }
+
         function buildFenceMesh() {
             const g = new THREE.Group();
             const barMat = new THREE.MeshStandardMaterial({ color: 0x37474f, metalness: 0.65, roughness: 0.4 });
@@ -1752,6 +1834,10 @@ import * as THREE from 'three';
             monumentGroup.add(ped, stele, fbObj.fb);
             cellGroup.add(monumentGroup);
 
+            const standaloneImpGroup = buildStandaloneImprovementGroup(1000 + idx * 37);
+            standaloneImpGroup.visible = false;
+            cellGroup.add(standaloneImpGroup);
+
             const fenceMesh = buildFenceMesh();
             fenceMesh.position.y = -0.02;
             fenceMesh.visible = false;
@@ -1764,7 +1850,8 @@ import * as THREE from 'three';
                 curbs: fbObj.curbs,
                 innerBed: fbObj.innerBed,
                 flowersGroup: fbObj.flowersGroup,
-                tileMesh, wideTileMesh, fenceMesh, ornateFenceMesh
+                tileMesh, wideTileMesh, fenceMesh, ornateFenceMesh,
+                standaloneImpGroup
             });
         }
 
@@ -1841,8 +1928,9 @@ import * as THREE from 'three';
                 : 1.0;
 
             const monCount = isIdeal ? IDEAL_PLOT_LAYOUT.length : Math.min(MAX_SLOTS, Math.max(0, Math.round(m.monumentsFact || 0)));
-            const fenceCount = Math.min(monCount, Math.max(0, Math.round(m.fencesFact || 0)));
-            const impCount = Math.min(monCount, Math.max(0, Math.round(m.impFact || 0)));
+            const fenceCount = Math.min(MAX_SLOTS, Math.max(0, Math.round(m.fencesFact || 0)));
+            const impCount = Math.min(MAX_SLOTS, Math.max(0, Math.round(m.impFact || 0)));
+            const occupiedSlotsCount = isIdeal ? IDEAL_PLOT_LAYOUT.length : Math.max(monCount, fenceCount, impCount);
 
             const coords = generateScatterCoords(m.name || 'default', MAX_SLOTS, GROUND_RADIUS, 2.55);
 
@@ -1918,7 +2006,7 @@ import * as THREE from 'three';
                 wildNatureGroup.visible = true;
                 sunDisc.visible = true;
 
-                updateWildNatureForManager(m, normP, coords, monCount);
+                updateWildNatureForManager(m, normP, coords, occupiedSlotsCount);
             }
 
             applyManagerCloudsLayout(m, rankCloudFactor);
@@ -1945,6 +2033,7 @@ import * as THREE from 'three';
                     s.flowerbed.scale.set(sc, 1, Math.min(1.14, 0.92 + sc * 0.14));
 
                     s.fenceMesh.visible = false;
+                    if (s.standaloneImpGroup) s.standaloneImpGroup.visible = false;
                     if (s.wideTileMesh) s.wideTileMesh.visible = spec.wideTile;
                     if (s.ornateFenceMesh) s.ornateFenceMesh.visible = spec.fence;
 
@@ -1958,6 +2047,7 @@ import * as THREE from 'three';
                     const hasMon = !isIdeal && i < monCount;
                     const hasFence = !isIdeal && i < fenceCount;
                     const hasImp = !isIdeal && i < impCount;
+                    const isStandaloneImp = !hasMon && hasImp;
 
                     s.monumentGroup.visible = hasMon;
                     s.monumentGroup.position.y = -0.02;
@@ -1976,9 +2066,10 @@ import * as THREE from 'three';
                     }
 
                     s.fenceMesh.visible = hasFence;
-                    s.tileMesh.visible = hasImp;
+                    s.tileMesh.visible = hasMon && hasImp;
                     s.tileMesh.material = stdTileMat;
                     s.tileMesh.position.y = -0.01;
+                    if (s.standaloneImpGroup) s.standaloneImpGroup.visible = isStandaloneImp;
                     if (s.wideTileMesh) s.wideTileMesh.visible = false;
                     if (s.ornateFenceMesh) s.ornateFenceMesh.visible = false;
                 }
