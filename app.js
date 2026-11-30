@@ -589,14 +589,37 @@ import * as THREE from 'three';
             const hydrated = rawList.map(m => {
                 const lp = localProf[m.name] || {};
                 const effectivePlan = (m.monumentsPlan && m.monumentsPlan > 0) ? m.monumentsPlan : 7;
-                const rawUncalled = m.uncalledCount !== undefined
-                    ? m.uncalledCount
-                    : (m.uncalled !== undefined ? m.uncalled : (m['Н/ПР'] !== undefined ? m['Н/ПР'] : 0));
+                const pickNum = (keys, fallback = 0) => {
+                    for (const k of keys) {
+                        if (m[k] !== undefined && m[k] !== null && m[k] !== '') {
+                            const n = Number(m[k]);
+                            if (!Number.isNaN(n)) return n;
+                        }
+                    }
+                    return fallback;
+                };
+                const rawUncalled = pickNum(['uncalledCount', 'uncalled', 'Н/ПР', 'н/пр', 'notCalled'], 0);
+                const monFactVal = pickNum(['monumentsFact', 'monuments_fact', 'камни', 'памятники'], 0);
+                const monPlanVal = pickNum(['monumentsPlan', 'monuments_plan', 'план_камни', 'план'], effectivePlan);
+                const fenceFactVal = pickNum(['fencesFact', 'fences_fact', 'ограды'], 0);
+                const impFactVal = pickNum(['impFact', 'imp_fact', 'благоустройство', 'благоустр'], 0);
+                const avgStoneVal = pickNum(['avgCheckStone', 'avg_check_stone', 'средний_чек_камень', 'ср_чек'], 0);
+                const rankPlaceVal = pickNum(['rankPlace', 'rank_place', 'место'], 1);
+                const coinsVal = pickNum(['coins', 'монеты', 'монет'], 0);
+                const mName = String(m.name || m.managerName || m.id || '').trim();
+
                 return {
                     ...m,
-                    monumentsPlan: effectivePlan,
-                    coins: Number(m.coins) || 0,
-                    uncalledCount: Math.max(0, Math.round(Number(rawUncalled) || 0)),
+                    id: mName || m.id,
+                    name: mName || m.name,
+                    monumentsFact: monFactVal,
+                    monumentsPlan: monPlanVal > 0 ? monPlanVal : 7,
+                    fencesFact: fenceFactVal,
+                    impFact: impFactVal,
+                    avgCheckStone: avgStoneVal,
+                    rankPlace: rankPlaceVal,
+                    coins: coinsVal,
+                    uncalledCount: Math.max(0, Math.round(rawUncalled)),
                     nick: lp.nick !== undefined ? lp.nick : (m.nick || ''),
                     avatar: lp.avatar || m.avatar || '',
                     isIdealDemo: Boolean(m.isIdealDemo)
@@ -1610,6 +1633,17 @@ import * as THREE from 'three';
             return { fb, curbs: [leftBar, rightBar, frontBar], innerBed, flowersGroup };
         }
 
+        const standaloneBlueMat = new THREE.MeshStandardMaterial({ color: 0x2f6fed, roughness: 0.55 });
+        const standaloneRedMat = new THREE.MeshStandardMaterial({ color: 0xd9383a, roughness: 0.55 });
+        const standaloneStemMat = new THREE.MeshStandardMaterial({ color: 0x3f6e2b, roughness: 0.88 });
+        const standaloneCoreMat = new THREE.MeshStandardMaterial({ color: 0xf4d58d, roughness: 0.65 });
+        const standaloneGravelMat = new THREE.MeshStandardMaterial({ color: 0xa2a9ad, roughness: 0.9, metalness: 0.03 });
+
+        const standaloneStemGeo = new THREE.CylinderGeometry(0.011, 0.014, 0.24, 6);
+        const standaloneMiniLeafGeo = new THREE.BoxGeometry(0.055, 0.012, 0.024);
+        const standalonePetalGeo = new THREE.SphereGeometry(0.024, 7, 6);
+        const standaloneCenterGeo = new THREE.SphereGeometry(0.016, 7, 6);
+
         function buildStandaloneImprovementGroup(seed) {
             const rand = mulberry32(seed);
             const g = new THREE.Group();
@@ -1651,9 +1685,7 @@ import * as THREE from 'three';
 
             // Внутренняя отсыпка/земля
             const useLightGravel = rand() > 0.45;
-            const innerFillMat = useLightGravel
-                ? new THREE.MeshStandardMaterial({ color: 0xa2a9ad, roughness: 0.9, metalness: 0.03 })
-                : stdSoilMat;
+            const innerFillMat = useLightGravel ? standaloneGravelMat : stdSoilMat;
             const innerFill = new THREE.Mesh(
                 new THREE.BoxGeometry(halfW * 2 - barThick * 1.7, 0.06, length - barThick * 1.7),
                 innerFillMat
@@ -1663,18 +1695,8 @@ import * as THREE from 'three';
 
             g.add(leftB, rightB, topB, botB, innerFill);
 
-            // Цветы на тонких стебельках с маленькими листиками в сине-красной гамме (скромно, без витринного пафоса)
-            const stemMat = new THREE.MeshStandardMaterial({ color: 0x3f6e2b, roughness: 0.88 });
-            const blueFlowerMat = new THREE.MeshStandardMaterial({ color: 0x2f6fed, roughness: 0.58 });
-            const redFlowerMat = new THREE.MeshStandardMaterial({ color: 0xd9383a, roughness: 0.58 });
-            const centerDotMat = new THREE.MeshStandardMaterial({ color: 0xf4d58d, roughness: 0.65 });
-
-            const stemGeo = new THREE.CylinderGeometry(0.011, 0.014, 0.24, 6);
-            const miniLeafGeo = new THREE.BoxGeometry(0.055, 0.012, 0.024);
-            const petalGeo = new THREE.SphereGeometry(0.024, 7, 6);
-            const centerGeo = new THREE.SphereGeometry(0.016, 7, 6);
-
-            const flowerCount = 5 + Math.floor(rand() * 3); // 5–7 аккуратных стебельков на цветнике
+            // Цветы на тонких стебельках с маленькими листиками в сине-красной гамме
+            const flowerCount = 5 + Math.floor(rand() * 3);
             for (let f = 0; f < flowerCount; f++) {
                 const fx = (rand() - 0.5) * 0.56;
                 const fz = zStart + 0.22 + (f / Math.max(1, flowerCount - 1)) * (length - 0.44) + (rand() - 0.5) * 0.08;
@@ -1690,37 +1712,35 @@ import * as THREE from 'three';
                 flowerGroup.rotation.x = tiltX;
                 flowerGroup.rotation.z = tiltZ;
 
-                const stem = new THREE.Mesh(stemGeo, stemMat);
+                const stem = new THREE.Mesh(standaloneStemGeo, standaloneStemMat);
                 stem.scale.y = stemH / 0.24;
                 stem.position.y = stemH / 2;
                 stem.castShadow = true;
                 flowerGroup.add(stem);
 
-                // Маленькие листики на стебельке
-                const leafL = new THREE.Mesh(miniLeafGeo, stemMat);
+                const leafL = new THREE.Mesh(standaloneMiniLeafGeo, standaloneStemMat);
                 leafL.position.set(-0.026, stemH * 0.45, 0);
                 leafL.rotation.z = 0.42;
-                const leafR = new THREE.Mesh(miniLeafGeo, stemMat);
+                const leafR = new THREE.Mesh(standaloneMiniLeafGeo, standaloneStemMat);
                 leafR.position.set(0.026, stemH * 0.56, 0);
                 leafR.rotation.z = -0.42;
                 flowerGroup.add(leafL, leafR);
 
-                // Головка цветка в синей или красной гамме (венчик лепестков + сердцевинка)
                 const headGroup = new THREE.Group();
                 headGroup.position.set(0, stemH + 0.012, 0);
                 const useBlue = (f % 2 === 0) ? (rand() > 0.2) : (rand() < 0.2);
-                const pMat = useBlue ? blueFlowerMat : redFlowerMat;
+                const pMat = useBlue ? standaloneBlueMat : standaloneRedMat;
 
                 const petalsInBloom = 5;
                 for (let p = 0; p < petalsInBloom; p++) {
                     const ang = (p / petalsInBloom) * Math.PI * 2;
-                    const petal = new THREE.Mesh(petalGeo, pMat);
+                    const petal = new THREE.Mesh(standalonePetalGeo, pMat);
                     petal.position.set(Math.cos(ang) * 0.024, 0.008, Math.sin(ang) * 0.024);
                     petal.scale.set(1.15, 0.7, 1.15);
                     petal.castShadow = true;
                     headGroup.add(petal);
                 }
-                const core = new THREE.Mesh(centerGeo, centerDotMat);
+                const core = new THREE.Mesh(standaloneCenterGeo, standaloneCoreMat);
                 core.position.y = 0.014;
                 headGroup.add(core);
 
