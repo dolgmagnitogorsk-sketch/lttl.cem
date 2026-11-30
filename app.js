@@ -1816,7 +1816,7 @@ import * as THREE from 'three';
                         col = mix(horizonColor, topColor, tUp);
                     } else {
                         // Начиная с уровня земли (h = 0) и ниже — плавное затемнение книзу
-                        float tDown = smoothstep(0.0, -0.42, h);
+                        float tDown = smoothstep(0.0, -0.52, h);
                         col = mix(horizonColor, bottomColor, tDown);
                     }
                     gl_FragColor = vec4(col, 1.0);
@@ -1847,14 +1847,14 @@ import * as THREE from 'three';
             const coords = generateScatterCoords(m.name || 'default', MAX_SLOTS, GROUND_RADIUS, 2.55);
 
             if (isIdeal) {
-                atmosphereTarget.bgColor.setHex(0x83d0fa);
-                atmosphereTarget.bottomColor.setHex(0x132638);
-                atmosphereTarget.fogColor.setHex(0x83d0fa);
-                atmosphereTarget.groundColor.setHex(0xebf7da);
+                atmosphereTarget.bgColor.setHex(0x9adbfa);
+                atmosphereTarget.bottomColor.setHex(0x2d4e6e);
+                atmosphereTarget.fogColor.setHex(0x9adbfa);
+                atmosphereTarget.groundColor.setHex(0xf2fae4);
                 atmosphereTarget.sunColor.setHex(0xfffbe6);
-                atmosphereTarget.sunIntensity = 1.85;
-                atmosphereTarget.ambientIntensity = 0.62;
-                atmosphereTarget.hemiIntensity = 0.65;
+                atmosphereTarget.sunIntensity = 1.95;
+                atmosphereTarget.ambientIntensity = 0.72;
+                atmosphereTarget.hemiIntensity = 0.72;
                 atmosphereTarget.sunPos.set(14, 21, 9);
                 atmosphereTarget.cloudColor.setHex(0xffffff);
                 atmosphereTarget.cloudOpacity = 0.72;
@@ -1865,35 +1865,35 @@ import * as THREE from 'three';
                 wildNatureGroup.visible = false;
                 sunDisc.visible = false;
             } else {
-                const dawnSky = new THREE.Color(0x1f1218);
-                const midSky = new THREE.Color(0x5d6d7e);
-                const clearSky = new THREE.Color(0x64b5f6);
+                const dawnSky = new THREE.Color(0x3a2c38);
+                const midSky = new THREE.Color(0x7c93ab);
+                const clearSky = new THREE.Color(0x84c7fa);
                 const skyCol = normP < 0.5
                     ? dawnSky.clone().lerp(midSky, normP * 2)
                     : midSky.clone().lerp(clearSky, (normP - 0.5) * 2);
 
-                // Поскольку у groundMat всегда есть naturalGroundTex, умножаем её на оттенок от тёмной утренней почвы до сочного луга
-                const dawnSoilTint = new THREE.Color(0x3a2e2a);
-                const midMeadowTint = new THREE.Color(0x7ca148);
-                const lushMeadowTint = new THREE.Color(0xdcf0ba);
+                // Поскольку у groundMat всегда есть naturalGroundTex, умножаем её на оттенок от утренней почвы до сочного луга
+                const dawnSoilTint = new THREE.Color(0x5c4d47);
+                const midMeadowTint = new THREE.Color(0x9ec466);
+                const lushMeadowTint = new THREE.Color(0xe6f6c8);
                 const gCol = normP < 0.5
                     ? dawnSoilTint.clone().lerp(midMeadowTint, normP * 2)
                     : midMeadowTint.clone().lerp(lushMeadowTint, (normP - 0.5) * 2);
 
-                const redSun = new THREE.Color(0xff3b1f);
-                const daySun = new THREE.Color(0xfff8e1);
+                const redSun = new THREE.Color(0xff5e3a);
+                const daySun = new THREE.Color(0xfff9e6);
                 const sCol = redSun.clone().lerp(daySun, normP);
 
-                const stormCloud = new THREE.Color(0x263238);
-                const midCloud = new THREE.Color(0x90a4ae);
+                const stormCloud = new THREE.Color(0x4b5c66);
+                const midCloud = new THREE.Color(0xb0c2cc);
                 const whiteCloud = new THREE.Color(0xffffff);
                 const cloudCol = normP < 0.5
                     ? stormCloud.clone().lerp(midCloud, normP * 2)
                     : midCloud.clone().lerp(whiteCloud, (normP - 0.5) * 2);
 
-                const dawnBottom = new THREE.Color(0x090508);
-                const midBottom = new THREE.Color(0x141b22);
-                const clearBottom = new THREE.Color(0x102236);
+                const dawnBottom = new THREE.Color(0x1c1620);
+                const midBottom = new THREE.Color(0x2f3e4d);
+                const clearBottom = new THREE.Color(0x2b4b6b);
                 const botCol = normP < 0.5
                     ? dawnBottom.clone().lerp(midBottom, normP * 2)
                     : midBottom.clone().lerp(clearBottom, (normP - 0.5) * 2);
@@ -1903,9 +1903,9 @@ import * as THREE from 'three';
                 atmosphereTarget.fogColor.copy(skyCol);
                 atmosphereTarget.groundColor.copy(gCol);
                 atmosphereTarget.sunColor.copy(sCol);
-                atmosphereTarget.sunIntensity = 1.15 + normP * 0.55;
-                atmosphereTarget.ambientIntensity = 0.44 + normP * 0.30;
-                atmosphereTarget.hemiIntensity = 0.28 + normP * 0.25;
+                atmosphereTarget.sunIntensity = 1.38 + normP * 0.55;
+                atmosphereTarget.ambientIntensity = 0.62 + normP * 0.28;
+                atmosphereTarget.hemiIntensity = 0.45 + normP * 0.25;
                 atmosphereTarget.sunPos.set(-15 + normP * 26.0, 2.4 + normP * 18.0, -12 + normP * 6.0);
                 atmosphereTarget.cloudColor.copy(cloudCol);
                 atmosphereTarget.cloudOpacity = 0.25 + rankCloudFactor * 0.75;
