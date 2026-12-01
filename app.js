@@ -2601,19 +2601,24 @@ import * as THREE from 'three';
         function createGhostMesh(seed) {
             const g = new THREE.Group();
             const ghostMat = new THREE.MeshStandardMaterial({
-                color: 0xb8d4ee,
-                emissive: 0x4a78a8,
-                emissiveIntensity: 0.55,
+                color: 0x7c859e,
+                emissive: 0x26294a,
+                emissiveIntensity: 0.65,
                 transparent: true,
-                opacity: 0.78,
-                roughness: 0.28,
-                metalness: 0.05,
+                opacity: 0.72,
+                roughness: 0.45,
+                metalness: 0.1,
                 depthWrite: false
             });
             const eyeMat = new THREE.MeshBasicMaterial({
-                color: 0x1b2631,
+                color: 0x8b1e24,
                 transparent: true,
-                opacity: 0.75
+                opacity: 0.9
+            });
+            const browMat = new THREE.MeshBasicMaterial({
+                color: 0x161824,
+                transparent: true,
+                opacity: 0.9
             });
 
             // Верхняя округлая «голова»/купол призрака
@@ -2637,13 +2642,22 @@ import * as THREE from 'three';
                 g.add(wisp);
             }
 
-            // Пара выразительных глаз
-            const eyeGeo = new THREE.SphereGeometry(0.034, 8, 8);
+            // Мрачные глаза и нахмуренные «брови»
+            const eyeGeo = new THREE.SphereGeometry(0.032, 8, 8);
             const eyeL = new THREE.Mesh(eyeGeo, eyeMat);
-            eyeL.position.set(-0.085, 0.55, 0.21);
+            eyeL.position.set(-0.085, 0.54, 0.215);
             const eyeR = new THREE.Mesh(eyeGeo, eyeMat);
-            eyeR.position.set(0.085, 0.55, 0.21);
-            g.add(eyeL, eyeR);
+            eyeR.position.set(0.085, 0.54, 0.215);
+
+            const browGeo = new THREE.BoxGeometry(0.075, 0.018, 0.02);
+            const browL = new THREE.Mesh(browGeo, browMat);
+            browL.position.set(-0.085, 0.59, 0.22);
+            browL.rotation.z = -0.28;
+            const browR = new THREE.Mesh(browGeo, browMat);
+            browR.position.set(0.085, 0.59, 0.22);
+            browR.rotation.z = 0.28;
+
+            g.add(eyeL, eyeR, browL, browR);
 
             return { group: g, headMat: head.material, bodyMat: body.material, eyeMat };
         }
@@ -2760,9 +2774,16 @@ import * as THREE from 'three';
             ghostPool.forEach(gp => {
                 if (!gp.active) return;
                 const t = cloudTick * gp.orbitSpeed * 1.8 + gp.phase;
-                const gx = gp.baseX + Math.cos(t) * gp.orbitR;
-                const gz = gp.baseZ + Math.sin(t) * gp.orbitR;
-                const gy = gp.baseY + Math.sin(cloudTick * 2.4 + gp.phase) * gp.bobAmp;
+                let gx = gp.baseX + Math.cos(t) * gp.orbitR;
+                let gz = gp.baseZ + Math.sin(t) * gp.orbitR;
+                const maxR = GROUND_RADIUS - 1.2;
+                const dist = Math.hypot(gx, gz);
+                if (dist > maxR && dist > 0.0001) {
+                    const k = maxR / dist;
+                    gx *= k;
+                    gz *= k;
+                }
+                const gy = Math.max(0.85, gp.baseY + Math.sin(cloudTick * 2.4 + gp.phase) * gp.bobAmp);
                 gp.group.position.set(gx, gy, gz);
                 gp.group.lookAt(camera.position.x, gy, camera.position.z);
             });
