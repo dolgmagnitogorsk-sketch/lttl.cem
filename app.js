@@ -2603,65 +2603,70 @@ import * as THREE from 'three';
             const ghostMat = new THREE.MeshStandardMaterial({
                 color: 0x7c859e,
                 emissive: 0x26294a,
-                emissiveIntensity: 0.65,
+                emissiveIntensity: 0.62,
                 transparent: true,
-                opacity: 0.72,
-                roughness: 0.45,
-                metalness: 0.1,
-                depthWrite: false
+                opacity: 0.74,
+                roughness: 0.42,
+                metalness: 0.08,
+                side: THREE.DoubleSide,
+                depthWrite: true
             });
             const eyeMat = new THREE.MeshBasicMaterial({
                 color: 0x8b1e24,
                 transparent: true,
-                opacity: 0.9
+                opacity: 0.92
             });
             const browMat = new THREE.MeshBasicMaterial({
                 color: 0x161824,
                 transparent: true,
-                opacity: 0.9
+                opacity: 0.92
             });
 
-            // Верхняя округлая «голова»/купол призрака
-            const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 12), ghostMat);
-            head.position.y = 0.52;
-            g.add(head);
+            // Единый плавный профиль савана/призрака без просвечивающего шарика внутри
+            const pts = [
+                new THREE.Vector2(0.001, 0.76),
+                new THREE.Vector2(0.11,  0.74),
+                new THREE.Vector2(0.19,  0.67),
+                new THREE.Vector2(0.23,  0.56),
+                new THREE.Vector2(0.22,  0.43),
+                new THREE.Vector2(0.25,  0.28),
+                new THREE.Vector2(0.30,  0.14),
+                new THREE.Vector2(0.34,  0.04)
+            ];
+            const shroudGeo = new THREE.LatheGeometry(pts, 24);
+            const shroud = new THREE.Mesh(shroudGeo, ghostMat);
+            g.add(shroud);
 
-            // Плавный конусный/цилиндрический силуэт-хвост
-            const body = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.34, 0.46, 14, 1, true), ghostMat);
-            body.material = ghostMat.clone();
-            body.material.side = THREE.DoubleSide;
-            body.position.y = 0.29;
-            g.add(body);
-
-            // Небольшие волнистые «хвостики» по низу
+            // Волнистый край по низу савана (перевёрнутые конусы по нижнему ободу)
             for (let k = 0; k < 5; k++) {
                 const ang = (k / 5) * Math.PI * 2;
-                const wisp = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.16, 8), body.material);
-                wisp.position.set(Math.cos(ang) * 0.22, 0.02, Math.sin(ang) * 0.22);
+                const wisp = new THREE.Mesh(new THREE.ConeGeometry(0.088, 0.15, 12), ghostMat);
+                wisp.position.set(Math.cos(ang) * 0.26, 0.01, Math.sin(ang) * 0.26);
                 wisp.rotation.x = Math.PI;
+                wisp.renderOrder = 2;
                 g.add(wisp);
             }
+            shroud.renderOrder = 1;
 
-            // Мрачные глаза и нахмуренные «брови»
-            const eyeGeo = new THREE.SphereGeometry(0.032, 8, 8);
+            // Мрачные глаза и нахмуренные «брови» на передней части купола
+            const eyeGeo = new THREE.SphereGeometry(0.03, 8, 8);
             const eyeL = new THREE.Mesh(eyeGeo, eyeMat);
-            eyeL.position.set(-0.085, 0.54, 0.215);
+            eyeL.position.set(-0.08, 0.53, 0.215);
             const eyeR = new THREE.Mesh(eyeGeo, eyeMat);
-            eyeR.position.set(0.085, 0.54, 0.215);
+            eyeR.position.set(0.08, 0.53, 0.215);
 
-            const browGeo = new THREE.BoxGeometry(0.075, 0.018, 0.02);
+            const browGeo = new THREE.BoxGeometry(0.072, 0.017, 0.02);
             const browL = new THREE.Mesh(browGeo, browMat);
-            browL.position.set(-0.085, 0.59, 0.22);
+            browL.position.set(-0.08, 0.58, 0.218);
             browL.rotation.z = -0.28;
             const browR = new THREE.Mesh(browGeo, browMat);
-            browR.position.set(0.085, 0.59, 0.22);
+            browR.position.set(0.08, 0.58, 0.218);
             browR.rotation.z = 0.28;
 
             g.add(eyeL, eyeR, browL, browR);
 
-            return { group: g, headMat: head.material, bodyMat: body.material, eyeMat };
+            return { group: g, headMat: shroud.material, bodyMat: shroud.material, eyeMat };
         }
-
         const ghostPool = [];
         for (let i = 0; i < MAX_GHOSTS; i++) {
             const gm = createGhostMesh(4000 + i * 29);
