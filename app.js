@@ -2671,46 +2671,27 @@ import * as THREE from 'three';
             const count = isIdeal ? 0 : Math.min(MAX_GHOSTS, Math.max(0, Math.round(m.uncalledCount || 0)));
             const rand = mulberry32(hashSeed('ghosts_' + (m.name || 'default')));
 
-            const uncBadge = document.getElementById('uncalled-badge');
-            if (uncBadge) {
-                if (count > 0) {
-                    uncBadge.style.display = 'inline-block';
-                    uncBadge.textContent = '👻 Н/ПР: ' + count;
-                } else {
-                    uncBadge.style.display = 'none';
-                }
-            }
-
             for (let i = 0; i < MAX_GHOSTS; i++) {
                 const slot = ghostPool[i];
                 if (i < count) {
                     const ang = rand() * Math.PI * 2;
-                    const rad = 3.2 + rand() * 5.8;
+                    const rad = 2.4 + rand() * (GROUND_RADIUS * 0.68);
                     slot.active = true;
                     slot.group.visible = true;
                     slot.baseX = Math.cos(ang) * rad;
                     slot.baseZ = Math.sin(ang) * rad;
-                    slot.baseY = 1.35 + rand() * 0.9;
-                    slot.orbitR = 0.6 + rand() * 0.85;
-                    slot.orbitSpeed = (0.32 + rand() * 0.35) * (rand() > 0.5 ? 1 : -1);
+                    slot.baseY = 1.25 + rand() * 1.35;
+                    slot.orbitR = 0.65 + rand() * 1.05;
+                    slot.orbitSpeed = (0.28 + rand() * 0.35) * (rand() > 0.5 ? 1 : -1);
                     slot.phase = rand() * Math.PI * 2;
                     slot.bobAmp = 0.14 + rand() * 0.14;
-                    const sc = 1.45 + rand() * 0.4;
+                    const sc = 1.15 + rand() * 0.32;
                     slot.group.scale.set(sc, sc, sc);
-                    slot.headMat.color.setHex(0xe6f4ff);
-                    slot.headMat.emissive.setHex(0x64b5f6);
-                    slot.headMat.emissiveIntensity = 0.85;
-                    slot.headMat.opacity = 0.88;
-                    slot.bodyMat.color.setHex(0xe6f4ff);
-                    slot.bodyMat.emissive.setHex(0x64b5f6);
-                    slot.bodyMat.emissiveIntensity = 0.85;
-                    slot.bodyMat.opacity = 0.88;
                 } else {
                     slot.active = false;
                     slot.group.visible = false;
                 }
             }
-        }
         }
 
         let cloudTick = 0;
@@ -2841,5 +2822,4 @@ import * as THREE from 'three';
             if (installPwaBtn) installPwaBtn.style.display = 'none';
             showToast('Приложение установлено на экран!');
         });
-// Конец файла app.js
 // конец файла app.js
