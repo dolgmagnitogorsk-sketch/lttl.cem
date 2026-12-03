@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz6qz3lzq61SHy7TmMYMdHf5NsSM-Kg3dCiaLy_H6ZkXrsCQCMrxGDWdNMXSU5DxzI0RQ/exec';
 const STORAGE_KEY = 'mmk_keeper_session_v1';
@@ -461,7 +462,7 @@ scene.add(hemiLight);
 const sunLight = new THREE.DirectionalLight(0xfff1d6, 1.65);
 sunLight.position.set(16, 24, 14);
 sunLight.castShadow = true;
-sunLight.shadow.mapSize.set(2048, 2048);
+sunLight.shadow.mapSize.set(1024, 1024);
 sunLight.shadow.camera.near = 1;
 sunLight.shadow.camera.far = 110;
 sunLight.shadow.bias = -0.0005;
@@ -643,7 +644,6 @@ function buildRoyalThroneAndKeeper() {
     const pelvis = new THREE.Mesh(new THREE.LatheGeometry(hipCurve, 20), suitGreyMat);
     pelvis.scale.set(1.06, 1.0, 0.92);
     pelvis.position.set(0, 0.0, 0.04);
-    pelvis.castShadow = true;
     girl.add(pelvis);
 
     [-0.092, 0.092].forEach(tx => {
@@ -657,7 +657,6 @@ function buildRoyalThroneAndKeeper() {
         const thigh = new THREE.Mesh(new THREE.LatheGeometry(thighProfile, 16), suitGreyMat);
         thigh.rotation.x = Math.PI / 2;
         thigh.position.set(tx, 0.068, 0.03);
-        thigh.castShadow = true;
         girl.add(thigh);
     });
 
@@ -675,7 +674,6 @@ function buildRoyalThroneAndKeeper() {
     ];
     const jacket = new THREE.Mesh(new THREE.LatheGeometry(torsoPts, 24), suitGreyMat);
     jacket.scale.set(1.12, 1.0, 0.82);
-    jacket.castShadow = true;
     chestGroup.add(jacket);
 
     const shirtFront = new THREE.Mesh(
@@ -716,7 +714,6 @@ function buildRoyalThroneAndKeeper() {
         ]);
         const sleeveGeo = new THREE.TubeGeometry(armCurve, 14, 0.042, 12, false);
         const sleeve = new THREE.Mesh(sleeveGeo, suitGreyMat);
-        sleeve.castShadow = true;
 
         const shoulderCap = new THREE.Mesh(new THREE.SphereGeometry(0.050, 12, 12), suitGreyMat);
         shoulderCap.position.set(side * 0.158, 0.32, -0.01);
@@ -752,13 +749,11 @@ function buildRoyalThroneAndKeeper() {
         const trouserLeg = new THREE.Mesh(new THREE.LatheGeometry(calfProfile, 16), suitGreyMat);
         trouserLeg.position.set(0, 0, 0.01);
         trouserLeg.rotation.x = -0.05;
-        trouserLeg.castShadow = true;
 
         const sneakerGroup = new THREE.Group();
         sneakerGroup.position.set(0, -0.325, 0.065);
 
         const upper = new THREE.Mesh(new THREE.BoxGeometry(0.094, 0.060, 0.135), whiteMat);
-        upper.castShadow = true;
 
         const toeCap = new THREE.Mesh(new THREE.SphereGeometry(0.047, 14, 10), whiteMat);
         toeCap.scale.set(1.0, 0.62, 1.22);
@@ -790,7 +785,6 @@ function buildRoyalThroneAndKeeper() {
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.195, 32, 24), faceMat);
     head.rotation.y = -Math.PI / 2;
     head.scale.set(0.88, 1.05, 0.94);
-    head.castShadow = true;
     headGroup.add(head);
 
     const nose = new THREE.Mesh(new THREE.SphereGeometry(0.010, 10, 10), skinMat);
@@ -811,7 +805,6 @@ function buildRoyalThroneAndKeeper() {
     const bobHair = new THREE.Mesh(bobHairGeo, hairMat);
     bobHair.scale.set(0.90, 1.0, 0.96);
     bobHair.position.set(0, 0.005, -0.016);
-    bobHair.castShadow = true;
     headGroup.add(bobHair);
 
     const hairCrownCap = new THREE.Mesh(
@@ -834,7 +827,6 @@ function buildRoyalThroneAndKeeper() {
     bangs.scale.set(0.89, 1.0, 0.95);
     bangs.position.set(0.008, 0.015, 0.004);
     bangs.rotation.z = -0.08;
-    bangs.castShadow = true;
     headGroup.add(bangs);
 
     const crownGroup = new THREE.Group();
@@ -870,14 +862,42 @@ function buildRoyalThroneAndKeeper() {
 
 const keeperRig = buildRoyalThroneAndKeeper();
 
-// === СЛОТЫ ДЛЯ ВСЕХ ПАМЯТНИКОВ И СООРУЖЕНИЙ ОТДЕЛА ===
+// === ОПТИМИЗИРОВАННЫЕ СЛОТЫ (INSTANCED MESH) ===
 const slotsGroup = new THREE.Group();
 scene.add(slotsGroup);
 
+// 1. Геометрия плитки
 const tileGeo = new THREE.BoxGeometry(1.42, 0.05, 2.25);
-const steleGeo = new THREE.BoxGeometry(0.82, 1.48, 0.18);
-const pedGeo = new THREE.BoxGeometry(1.0, 0.2, 0.38);
+tileGeo.translate(0, -0.01, 0);
 
+// 2. Геометрия стелы и тумбы (разделены, т.к. стела масштабируется от среднего чека)
+const pedGeo = new THREE.BoxGeometry(1.0, 0.2, 0.38);
+pedGeo.translate(0, 0.1, -0.35);
+
+const steleGeo = new THREE.BoxGeometry(0.82, 1.48, 0.18);
+steleGeo.translate(0, 0.74, 0);
+
+// 3. Объединённая геометрия цветника (бордюры + земля)
+const bL = new THREE.BoxGeometry(0.09, 0.14, 1.05).translate(-0.42, 0.07, 0.34);
+const bR = new THREE.BoxGeometry(0.09, 0.14, 1.05).translate(0.42, 0.07, 0.34);
+const bF = new THREE.BoxGeometry(0.75, 0.14, 0.09).translate(0, 0.07, 0.82);
+const curbMergedGeo = mergeGeometries([bL, bR, bF]);
+const soilGeo = new THREE.BoxGeometry(0.74, 0.07, 0.96).translate(0, 0.035, 0.34);
+
+// 4. Объединённая геометрия оградки (4 перекладины + 4 столбика в один меш)
+const w = 1.44, d = 2.26, h = 0.56;
+const fenceParts = [
+    new THREE.BoxGeometry(w, 0.045, 0.045).translate(0, h, -d / 2),
+    new THREE.BoxGeometry(w, 0.045, 0.045).translate(0, h, d / 2),
+    new THREE.BoxGeometry(0.045, 0.045, d).translate(-w / 2, h, 0),
+    new THREE.BoxGeometry(0.045, 0.045, d).translate(w / 2, h, 0)
+];
+[[-w / 2, -d / 2], [w / 2, -d / 2], [-w / 2, d / 2], [w / 2, d / 2]].forEach(([px, pz]) => {
+    fenceParts.push(new THREE.BoxGeometry(0.05, h, 0.05).translate(px, h / 2, pz));
+});
+const fenceMergedGeo = mergeGeometries(fenceParts);
+
+// Материалы
 const pedMat = new THREE.MeshStandardMaterial({ color: 0x455a64, roughness: 0.62, metalness: 0.18 });
 const steleMat = new THREE.MeshStandardMaterial({ color: 0x90a4ae, roughness: 0.55, metalness: 0.2 });
 const curbMat = new THREE.MeshStandardMaterial({ color: 0x78909c, roughness: 0.65 });
@@ -885,68 +905,20 @@ const soilMat = new THREE.MeshStandardMaterial({ color: 0x3e3531, roughness: 0.9
 const tileMat = new THREE.MeshStandardMaterial({ color: 0x78909c, roughness: 0.72 });
 const fenceMat = new THREE.MeshStandardMaterial({ color: 0x263238, metalness: 0.7, roughness: 0.38 });
 
-function buildSlotObject() {
-    const cell = new THREE.Group();
+// Создание InstancedMesh (всего 6 объектов вместо 2400+)
+const instTile = new THREE.InstancedMesh(tileGeo, tileMat, MAX_SLOTS);
+const instPed = new THREE.InstancedMesh(pedGeo, pedMat, MAX_SLOTS);
+const instStele = new THREE.InstancedMesh(steleGeo, steleMat, MAX_SLOTS);
+const instCurb = new THREE.InstancedMesh(curbMergedGeo, curbMat, MAX_SLOTS);
+const instSoil = new THREE.InstancedMesh(soilGeo, soilMat, MAX_SLOTS);
+const instFence = new THREE.InstancedMesh(fenceMergedGeo, fenceMat, MAX_SLOTS);
 
-    const tile = new THREE.Mesh(tileGeo, tileMat);
-    tile.position.y = -0.01;
-    tile.receiveShadow = true;
-    tile.visible = false;
-    cell.add(tile);
-
-    const mon = new THREE.Group();
-    const ped = new THREE.Mesh(pedGeo, pedMat);
-    ped.position.set(0, 0.1, -0.35);
-    ped.castShadow = true;
-    ped.receiveShadow = true;
-
-    const stele = new THREE.Mesh(steleGeo, steleMat);
-    stele.position.set(0, 0.2 + 0.74, -0.35);
-    stele.castShadow = true;
-    stele.receiveShadow = true;
-
-    const fb = new THREE.Group();
-    const bL = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.14, 1.05), curbMat);
-    bL.position.set(-0.42, 0.07, 0.34);
-    const bR = bL.clone();
-    bR.position.x = 0.42;
-    const bF = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.14, 0.09), curbMat);
-    bF.position.set(0, 0.07, 0.82);
-    const soil = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.07, 0.96), soilMat);
-    soil.position.set(0, 0.035, 0.34);
-    fb.add(bL, bR, bF, soil);
-
-    mon.add(ped, stele, fb);
-    cell.add(mon);
-
-    const fence = new THREE.Group();
-    const w = 1.44, d = 2.26, h = 0.56;
-    const r1 = new THREE.Mesh(new THREE.BoxGeometry(w, 0.045, 0.045), fenceMat);
-    r1.position.set(0, h, -d / 2);
-    const r2 = r1.clone();
-    r2.position.z = d / 2;
-    const r3 = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.045, d), fenceMat);
-    r3.position.set(-w / 2, h, 0);
-    const r4 = r3.clone();
-    r4.position.x = w / 2;
-    fence.add(r1, r2, r3, r4);
-    [[-w / 2, -d / 2], [w / 2, -d / 2], [-w / 2, d / 2], [w / 2, d / 2]].forEach(([px, pz]) => {
-        const p = new THREE.Mesh(new THREE.BoxGeometry(0.05, h, 0.05), fenceMat);
-        p.position.set(px, h / 2, pz);
-        fence.add(p);
-    });
-    fence.visible = false;
-    cell.add(fence);
-
-    cell.visible = false;
-    slotsGroup.add(cell);
-    return { cell, mon, stele, ped, tile, fence };
-}
-
-const slotPool = [];
-for (let i = 0; i < MAX_SLOTS; i++) {
-    slotPool.push(buildSlotObject());
-}
+[instTile, instPed, instStele, instCurb, instSoil, instFence].forEach(im => {
+    im.receiveShadow = true;
+    if (im !== instTile && im !== instSoil) im.castShadow = true;
+    im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    slotsGroup.add(im);
+});
 
 function isCarpetZone(x, z) {
     if (z <= 0.35) return false;
@@ -1010,28 +982,33 @@ const bushClusterMat = new THREE.MeshStandardMaterial({
 });
 const cardGeo = new THREE.PlaneGeometry(0.95, 0.95);
 
-function addFoliagePuff(parent, x, y, z, scale, mat, rand) {
-    const puff = new THREE.Group();
-    puff.position.set(x, y, z);
-    puff.scale.setScalar(scale);
-    for (let i = 0; i < 3; i++) {
-        const pl = new THREE.Mesh(cardGeo, mat);
-        pl.rotation.set((rand() - 0.5) * 0.9, (i * Math.PI) / 3 + rand() * 0.4, (rand() - 0.5) * 0.7);
-        pl.castShadow = true;
-        puff.add(pl);
-    }
-    parent.add(puff);
-}
-
-function createTreeObject(variantIndex) {
+function createMergedTreeObject(variantIndex) {
     const g = new THREE.Group();
     const rand = mulberry32(314159 + variantIndex * 97);
+    const trunkGeos = [];
+    const foliageGeos = [];
+    const m4 = new THREE.Matrix4();
+    const euler = new THREE.Euler();
+    const quat = new THREE.Quaternion();
+    const pos = new THREE.Vector3();
+    const scl = new THREE.Vector3();
+
+    const pushFoliagePuff = (x, y, z, scale) => {
+        for (let i = 0; i < 3; i++) {
+            const pGeo = cardGeo.clone();
+            pos.set(x, y, z);
+            euler.set((rand() - 0.5) * 0.9, (i * Math.PI) / 3 + rand() * 0.4, (rand() - 0.5) * 0.7);
+            quat.setFromEuler(euler);
+            scl.setScalar(scale);
+            m4.compose(pos, quat, scl);
+            pGeo.applyMatrix4(m4);
+            foliageGeos.push(pGeo);
+        }
+    };
 
     if (variantIndex % 3 === 0) {
-        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.13, 2.3, 8), trunkMat);
-        trunk.position.y = 1.15;
-        trunk.castShadow = true;
-        g.add(trunk);
+        const trunk = new THREE.CylinderGeometry(0.05, 0.13, 2.3, 8).translate(0, 1.15, 0);
+        trunkGeos.push(trunk);
 
         const tiers = [
             { y: 0.95, r: 0.52, sc: 1.05, cnt: 6 },
@@ -1042,45 +1019,77 @@ function createTreeObject(variantIndex) {
         tiers.forEach(t => {
             for (let k = 0; k < t.cnt; k++) {
                 const ang = (k / t.cnt) * Math.PI * 2 + rand() * 0.4;
-                addFoliagePuff(g, Math.cos(ang) * t.r, t.y, Math.sin(ang) * t.r, t.sc, pineClusterMat, rand);
+                pushFoliagePuff(Math.cos(ang) * t.r, t.y, Math.sin(ang) * t.r, t.sc);
             }
         });
     } else {
-        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.14, 1.35, 8), trunkMat);
-        trunk.position.y = 0.67;
-        trunk.castShadow = true;
-        trunk.receiveShadow = true;
-        g.add(trunk);
+        const trunk = new THREE.CylinderGeometry(0.07, 0.14, 1.35, 8).translate(0, 0.67, 0);
+        trunkGeos.push(trunk);
 
-        const branchAngles = [0.2, 2.3, 4.4];
-        branchAngles.forEach((bAng, idx) => {
-            const br = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.055, 0.72, 6), trunkMat);
-            br.position.set(Math.cos(bAng) * 0.22, 1.35 + idx * 0.08, Math.sin(bAng) * 0.22);
-            br.rotation.z = -Math.cos(bAng) * 0.52;
-            br.rotation.x = Math.sin(bAng) * 0.52;
-            br.castShadow = true;
-            g.add(br);
+        [0.2, 2.3, 4.4].forEach((bAng, idx) => {
+            const br = new THREE.CylinderGeometry(0.03, 0.055, 0.72, 6);
+            pos.set(Math.cos(bAng) * 0.22, 1.35 + idx * 0.08, Math.sin(bAng) * 0.22);
+            euler.set(Math.sin(bAng) * 0.52, 0, -Math.cos(bAng) * 0.52);
+            quat.setFromEuler(euler);
+            m4.compose(pos, quat, new THREE.Vector3(1, 1, 1));
+            br.applyMatrix4(m4);
+            trunkGeos.push(br);
 
-            addFoliagePuff(g, Math.cos(bAng) * 0.48, 1.72 + idx * 0.1, Math.sin(bAng) * 0.48, 1.08, leafClusterMat, rand);
+            pushFoliagePuff(Math.cos(bAng) * 0.48, 1.72 + idx * 0.1, Math.sin(bAng) * 0.48, 1.08);
         });
-        addFoliagePuff(g, 0, 2.08, 0, 1.18, leafClusterMat, rand);
-        addFoliagePuff(g, 0.15, 1.85, -0.18, 0.95, leafClusterMat, rand);
+        pushFoliagePuff(0, 2.08, 0, 1.18);
+        pushFoliagePuff(0.15, 1.85, -0.18, 0.95);
     }
+
+    const trunkMesh = new THREE.Mesh(mergeGeometries(trunkGeos), trunkMat);
+    trunkMesh.castShadow = true;
+    trunkMesh.receiveShadow = true;
+
+    const foliageMesh = new THREE.Mesh(
+        mergeGeometries(foliageGeos),
+        variantIndex % 3 === 0 ? pineClusterMat : leafClusterMat
+    );
+    foliageMesh.castShadow = true;
+
+    g.add(trunkMesh, foliageMesh);
     return g;
 }
 
-function createBushObject(variantIndex = 0) {
-    const g = new THREE.Group();
+function createMergedBushObject(variantIndex = 0) {
     const rand = mulberry32(771133 + variantIndex * 53);
-    addFoliagePuff(g, 0, 0.34, 0, 0.85, bushClusterMat, rand);
-    addFoliagePuff(g, 0.28, 0.26, 0.16, 0.68, bushClusterMat, rand);
-    addFoliagePuff(g, -0.24, 0.25, -0.14, 0.65, bushClusterMat, rand);
-    return g;
+    const geos = [];
+    const m4 = new THREE.Matrix4();
+    const euler = new THREE.Euler();
+    const quat = new THREE.Quaternion();
+    const pos = new THREE.Vector3();
+    const scl = new THREE.Vector3();
+
+    const puffs = [
+        [0, 0.34, 0, 0.85],
+        [0.28, 0.26, 0.16, 0.68],
+        [-0.24, 0.25, -0.14, 0.65]
+    ];
+    puffs.forEach(([px, py, pz, sc]) => {
+        for (let i = 0; i < 3; i++) {
+            const pGeo = cardGeo.clone();
+            pos.set(px, py, pz);
+            euler.set((rand() - 0.5) * 0.9, (i * Math.PI) / 3 + rand() * 0.4, (rand() - 0.5) * 0.7);
+            quat.setFromEuler(euler);
+            scl.setScalar(sc);
+            m4.compose(pos, quat, scl);
+            pGeo.applyMatrix4(m4);
+            geos.push(pGeo);
+        }
+    });
+
+    const mesh = new THREE.Mesh(mergeGeometries(geos), bushClusterMat);
+    mesh.castShadow = false;
+    return mesh;
 }
 
 const treePool = [];
 for (let i = 0; i < MAX_TREES; i++) {
-    const mesh = createTreeObject(i);
+    const mesh = createMergedTreeObject(i);
     mesh.visible = false;
     natureGroup.add(mesh);
     treePool.push(mesh);
@@ -1088,7 +1097,7 @@ for (let i = 0; i < MAX_TREES; i++) {
 
 const bushPool = [];
 for (let i = 0; i < MAX_BUSHES; i++) {
-    const mesh = createBushObject(i);
+    const mesh = createMergedBushObject(i);
     mesh.visible = false;
     natureGroup.add(mesh);
     bushPool.push(mesh);
@@ -1293,13 +1302,12 @@ function initIslandGrass() {
     const rand = mulberry32(551199);
     const dummy = new THREE.Object3D();
     let placed = 0;
-    for (let idx = 0; idx < 7200; idx++) {
-        if (placed >= grassCount) break;
+    for (let attempt = 0; attempt < 7200 && placed < grassCount; attempt++) {
         const ang = rand() * Math.PI * 2;
         const r = 3.0 + Math.sqrt(rand()) * (GROUND_RADIUS * 0.92 - 3.0);
         const x = Math.cos(ang) * r;
         const z = Math.sin(ang) * r;
-        if (isCarpetZone(x, z)) continue;
+        if (z > 0.35 && z < 4.8 && Math.abs(x) < 0.85) continue;
 
         const rotY = rand() * Math.PI * 2;
         const sc = 0.72 + rand() * 0.82;
@@ -1318,8 +1326,7 @@ function initIslandGrass() {
     grassMeshB.count = placed;
     grassMeshA.instanceMatrix.needsUpdate = true;
     grassMeshB.instanceMatrix.needsUpdate = true;
-    scene.add(grassMeshA);
-    scene.add(grassMeshB);
+    scene.add(grassMeshA, grassMeshB);
 }
 initIslandGrass();
 
@@ -1448,27 +1455,68 @@ function applyDepartmentToScene(managersList) {
         }
     });
 
+    const dummy = new THREE.Object3D();
+    const zeroMatrix = new THREE.Matrix4().makeScale(0, 0, 0);
     const visibleItems = Math.min(MAX_SLOTS, items.length);
+
     for (let i = 0; i < MAX_SLOTS; i++) {
-        const sl = slotPool[i];
         if (i < visibleItems) {
             const it = items[i];
             const pt = deptCoords[i];
-            sl.cell.visible = true;
-            sl.cell.position.set(pt.x, 0, pt.z);
-            sl.mon.visible = it.hasMon;
-            sl.fence.visible = it.hasFence;
-            sl.tile.visible = it.hasImp;
+
+            if (it.hasImp) {
+                dummy.position.set(pt.x, 0, pt.z);
+                dummy.scale.set(1, 1, 1);
+                dummy.updateMatrix();
+                instTile.setMatrixAt(i, dummy.matrix);
+            } else {
+                instTile.setMatrixAt(i, zeroMatrix);
+            }
+
+            if (it.hasFence) {
+                dummy.position.set(pt.x, 0, pt.z);
+                dummy.scale.set(1, 1, 1);
+                dummy.updateMatrix();
+                instFence.setMatrixAt(i, dummy.matrix);
+            } else {
+                instFence.setMatrixAt(i, zeroMatrix);
+            }
 
             if (it.hasMon) {
-                sl.stele.scale.set(it.scaleFactor, it.scaleFactor, it.scaleFactor);
-                sl.stele.position.y = 0.2 + (1.48 * it.scaleFactor) / 2;
-                sl.ped.scale.set(it.scaleFactor, 1, it.scaleFactor);
+                dummy.position.set(pt.x, 0, pt.z);
+                dummy.scale.set(it.scaleFactor, 1, it.scaleFactor);
+                dummy.updateMatrix();
+                instPed.setMatrixAt(i, dummy.matrix);
+
+                dummy.position.set(pt.x, 0.2, pt.z - 0.35);
+                dummy.scale.set(it.scaleFactor, it.scaleFactor, it.scaleFactor);
+                dummy.updateMatrix();
+                instStele.setMatrixAt(i, dummy.matrix);
+
+                dummy.position.set(pt.x, 0, pt.z);
+                dummy.scale.set(1, 1, 1);
+                dummy.updateMatrix();
+                instCurb.setMatrixAt(i, dummy.matrix);
+                instSoil.setMatrixAt(i, dummy.matrix);
+            } else {
+                instPed.setMatrixAt(i, zeroMatrix);
+                instStele.setMatrixAt(i, zeroMatrix);
+                instCurb.setMatrixAt(i, zeroMatrix);
+                instSoil.setMatrixAt(i, zeroMatrix);
             }
         } else {
-            sl.cell.visible = false;
+            instTile.setMatrixAt(i, zeroMatrix);
+            instFence.setMatrixAt(i, zeroMatrix);
+            instPed.setMatrixAt(i, zeroMatrix);
+            instStele.setMatrixAt(i, zeroMatrix);
+            instCurb.setMatrixAt(i, zeroMatrix);
+            instSoil.setMatrixAt(i, zeroMatrix);
         }
     }
+
+    [instTile, instPed, instStele, instCurb, instSoil, instFence].forEach(im => {
+        im.instanceMatrix.needsUpdate = true;
+    });
 
     const rand = mulberry32(998877);
     const ghostCount = Math.min(MAX_GHOSTS, totalUncalled);
