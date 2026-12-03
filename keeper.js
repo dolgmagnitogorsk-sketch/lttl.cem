@@ -696,8 +696,6 @@ function buildRoyalThroneAndKeeper() {
     });
     girl.add(leftLegPivot, rightLegPivot);
 
-    // 5. Голова с текстурированным лицом и гладкое объёмное светло-русое каре с чёлкой
-    const headGroup = new THREE.Group();
     // 5. Голова с текстурированным лицом и русой причёской с боковой прядью и чёлкой
     const headGroup = new THREE.Group();
     headGroup.position.set(0, 0.66, -0.01);
