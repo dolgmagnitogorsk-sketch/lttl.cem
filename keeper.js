@@ -191,22 +191,22 @@ function createHairStrandTexture() {
     const rand = mulberry32(918273);
 
     const baseGrad = ctx.createLinearGradient(0, 0, 0, size);
-    baseGrad.addColorStop(0, '#8a6948');
-    baseGrad.addColorStop(0.45, '#a8845e');
-    baseGrad.addColorStop(1, '#7c5d3f');
+    baseGrad.addColorStop(0, '#b59978');
+    baseGrad.addColorStop(0.45, '#d4bc9c');
+    baseGrad.addColorStop(1, '#9f8363');
     ctx.fillStyle = baseGrad;
     ctx.fillRect(0, 0, size, size);
 
-    const shades = ['#6e5034', '#876646', '#9e7b56', '#b8946c', '#c7a47c', '#78593b'];
-    for (let i = 0; i < 650; i++) {
+    const shades = ['#967a5a', '#b59876', '#cbb08e', '#dec5a4', '#ead5b7', '#a38767'];
+    for (let i = 0; i < 750; i++) {
         const x = rand() * size;
-        const drift = (rand() - 0.5) * 8;
+        const drift = (rand() - 0.5) * 6;
         ctx.strokeStyle = shades[Math.floor(rand() * shades.length)];
-        ctx.globalAlpha = 0.35 + rand() * 0.45;
-        ctx.lineWidth = 0.8 + rand() * 1.4;
+        ctx.globalAlpha = 0.28 + rand() * 0.4;
+        ctx.lineWidth = 0.7 + rand() * 1.1;
         ctx.beginPath();
         ctx.moveTo(x, 0);
-        ctx.quadraticCurveTo(x + drift, size * 0.5, x - drift * 0.5, size);
+        ctx.quadraticCurveTo(x + drift, size * 0.5, x - drift * 0.4, size);
         ctx.stroke();
     }
     ctx.globalAlpha = 1.0;
@@ -216,6 +216,106 @@ function createHairStrandTexture() {
     tex.wrapS = THREE.RepeatWrapping;
     tex.wrapT = THREE.RepeatWrapping;
     tex.repeat.set(3, 1);
+    return tex;
+}
+
+// Аккуратная текстура лица по фото: серые глаза, аккуратные брови и лёгкая полуулыбка
+function createKeeperFaceTexture(isBlinking = false) {
+    const w = 512;
+    const h = 256;
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    const ctx = c.getContext('2d');
+
+    // Ровный тёплый тон кожи
+    ctx.fillStyle = '#f2d4c4';
+    ctx.fillRect(0, 0, w, h);
+
+    const cx = w * 0.5;
+    const eyeY = h * 0.53;
+    const eyeOffX = 28;
+
+    // Лёгкий естественный румянец
+    [-1, 1].forEach(side => {
+        const bx = cx + side * 42;
+        const by = eyeY + 18;
+        const g = ctx.createRadialGradient(bx, by, 2, bx, by, 13);
+        g.addColorStop(0, 'rgba(225, 138, 142, 0.30)');
+        g.addColorStop(1, 'rgba(225, 138, 142, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(bx, by, 13, 0, Math.PI * 2);
+        ctx.fill();
+    });
+
+    // Выразительные серые глаза и аккуратные русые брови
+    [-1, 1].forEach(side => {
+        const ex = cx + side * eyeOffX;
+
+        ctx.strokeStyle = '#7a6045';
+        ctx.lineWidth = 3.0;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(ex - side * 12, eyeY - 16);
+        ctx.quadraticCurveTo(ex, eyeY - 20, ex + side * 12, eyeY - 14);
+        ctx.stroke();
+
+        if (isBlinking) {
+            ctx.strokeStyle = '#4a382b';
+            ctx.lineWidth = 3.0;
+            ctx.beginPath();
+            ctx.moveTo(ex - 11, eyeY + 2);
+            ctx.quadraticCurveTo(ex, eyeY + 5, ex + 11, eyeY + 2);
+            ctx.stroke();
+        } else {
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.ellipse(ex, eyeY, 11.5, 9.2, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            const irisGrad = ctx.createRadialGradient(ex, eyeY - 1, 2, ex, eyeY, 8);
+            irisGrad.addColorStop(0, '#93a5b3');
+            irisGrad.addColorStop(0.68, '#667785');
+            irisGrad.addColorStop(1, '#475561');
+            ctx.fillStyle = irisGrad;
+            ctx.beginPath();
+            ctx.arc(ex, eyeY + 0.5, 7.6, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#1b2026';
+            ctx.beginPath();
+            ctx.arc(ex, eyeY + 0.5, 3.7, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(ex - 2.6, eyeY - 2.3, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(ex + 2.3, eyeY + 2.1, 1.0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = '#3b2d22';
+            ctx.lineWidth = 2.6;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.ellipse(ex, eyeY + 0.5, 11.7, 9.2, 0, Math.PI * 1.12, Math.PI * 1.88);
+            ctx.stroke();
+        }
+    });
+
+    // Спокойная тёплая полуулыбка
+    ctx.strokeStyle = '#b96b6b';
+    ctx.lineWidth = 2.4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cx - 10, eyeY + 25);
+    ctx.quadraticCurveTo(cx + 1, eyeY + 30, cx + 11, eyeY + 24);
+    ctx.stroke();
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
     return tex;
 }
 
@@ -411,11 +511,13 @@ function buildRoyalThroneAndKeeper() {
     throne.add(throneBase, cushion, backSlab, backVelvet, gable, spire);
     shrine.add(throne);
 
-    // === МАЛЕНЬКАЯ ДЕВОЧКА С ЧЁЛКОЙ — ХОЗЯЙКА КЛАДБИЩА (детализированная процедурная модель) ===
+    // === МАЛЕНЬКАЯ ДЕВОЧКА С ЧЁЛКОЙ — ХОЗЯЙКА КЛАДБИЩА ===
+    // Верх подушки трона находится на y = 0.30 + 0.63 = 0.93, ставим фигурку на y = 0.985, чтобы сидела строго поверх подушки
     const girl = new THREE.Group();
-    girl.position.set(0, 0.65, 0.22);
+    girl.position.set(0, 0.985, 0.16);
+    girl.scale.set(1.12, 1.12, 1.12);
 
-    const skinMat = new THREE.MeshStandardMaterial({ color: 0xf6dcd0, roughness: 0.62 });
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xf2d4c4, roughness: 0.62 });
     const suitGreyMat = new THREE.MeshStandardMaterial({ color: 0x5d6673, roughness: 0.68, metalness: 0.05 });
     const suitDarkGreyMat = new THREE.MeshStandardMaterial({ color: 0x424954, roughness: 0.72 });
     const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 });
@@ -424,56 +526,58 @@ function buildRoyalThroneAndKeeper() {
     const hairTex = createHairStrandTexture();
     const hairMat = new THREE.MeshStandardMaterial({
         map: hairTex,
-        color: 0xd9c2a6,
-        roughness: 0.48,
-        metalness: 0.08
+        color: 0xebd8be,
+        roughness: 0.52,
+        metalness: 0.05,
+        side: THREE.DoubleSide
     });
-    const eyeWhiteMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-    const eyeIrisMat = new THREE.MeshBasicMaterial({ color: 0x6b7c8c });
-    const eyePupilMat = new THREE.MeshBasicMaterial({ color: 0x14100d });
-    const lashMat = new THREE.MeshBasicMaterial({ color: 0x2b1e16 });
-    const blushMat = new THREE.MeshBasicMaterial({ color: 0xf28b9c, transparent: true, opacity: 0.36 });
+    const faceOpenTex = createKeeperFaceTexture(false);
+    const faceBlinkTex = createKeeperFaceTexture(true);
+    const faceMat = new THREE.MeshStandardMaterial({
+        map: faceOpenTex,
+        roughness: 0.62
+    });
 
-    // 1. Сидячая часть брюк с плавными бёдрами (без острых углов коробки)
+    // 1. Сидячая часть брюк ровно на поверхности бархатной подушки
     const hipCurve = [
         new THREE.Vector2(0.001, 0.0),
-        new THREE.Vector2(0.15,  0.02),
-        new THREE.Vector2(0.175, 0.07),
-        new THREE.Vector2(0.16,  0.13),
+        new THREE.Vector2(0.15,  0.015),
+        new THREE.Vector2(0.17,  0.07),
+        new THREE.Vector2(0.155, 0.13),
         new THREE.Vector2(0.001, 0.14)
     ];
     const pelvis = new THREE.Mesh(new THREE.LatheGeometry(hipCurve, 20), suitGreyMat);
-    pelvis.scale.set(1.08, 1.0, 0.92);
-    pelvis.position.set(0, 0.0, 0.05);
+    pelvis.scale.set(1.06, 1.0, 0.92);
+    pelvis.position.set(0, 0.0, 0.04);
     pelvis.castShadow = true;
     girl.add(pelvis);
 
-    [-0.095, 0.095].forEach(tx => {
+    [-0.092, 0.092].forEach(tx => {
         const thighProfile = [
             new THREE.Vector2(0.001, 0.0),
-            new THREE.Vector2(0.074, 0.03),
-            new THREE.Vector2(0.068, 0.16),
-            new THREE.Vector2(0.062, 0.27),
+            new THREE.Vector2(0.070, 0.03),
+            new THREE.Vector2(0.065, 0.16),
+            new THREE.Vector2(0.058, 0.27),
             new THREE.Vector2(0.001, 0.29)
         ];
         const thigh = new THREE.Mesh(new THREE.LatheGeometry(thighProfile, 16), suitGreyMat);
         thigh.rotation.x = Math.PI / 2;
-        thigh.position.set(tx, 0.072, 0.04);
+        thigh.position.set(tx, 0.068, 0.03);
         thigh.castShadow = true;
         girl.add(thigh);
     });
 
-    // 2. Дышащий торс в сером приталенном пиджаке (LatheGeometry для плавного силуэта)
+    // 2. Дышащий торс в сером приталенном пиджаке
     const chestGroup = new THREE.Group();
     chestGroup.position.set(0, 0.12, -0.02);
 
     const torsoPts = [
         new THREE.Vector2(0.001, 0.0),
-        new THREE.Vector2(0.165, 0.02),
-        new THREE.Vector2(0.145, 0.14),
-        new THREE.Vector2(0.155, 0.26),
-        new THREE.Vector2(0.135, 0.34),
-        new THREE.Vector2(0.058, 0.37),
+        new THREE.Vector2(0.155, 0.02),
+        new THREE.Vector2(0.140, 0.14),
+        new THREE.Vector2(0.150, 0.26),
+        new THREE.Vector2(0.132, 0.34),
+        new THREE.Vector2(0.056, 0.37),
         new THREE.Vector2(0.001, 0.38)
     ];
     const jacket = new THREE.Mesh(new THREE.LatheGeometry(torsoPts, 24), suitGreyMat);
@@ -481,119 +585,110 @@ function buildRoyalThroneAndKeeper() {
     jacket.castShadow = true;
     chestGroup.add(jacket);
 
-    // Полы пиджака снизу
-    [-0.075, 0.075].forEach(fx => {
-        const flap = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.11, 0.04), suitDarkGreyMat);
-        flap.position.set(fx, 0.05, 0.12);
-        flap.rotation.x = -0.15;
-        flap.rotation.z = fx > 0 ? 0.06 : -0.06;
-        chestGroup.add(flap);
-    });
+    // Аккуратная белая вставка рубашки в вырезе пиджака (прилегает к груди, не торчит)
+    const shirtFront = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.055, 0.015, 0.18, 12),
+        whiteMat
+    );
+    shirtFront.scale.set(1.1, 1.0, 0.35);
+    shirtFront.position.set(0, 0.27, 0.115);
 
-    // Белая блузка/рубашка с V-вырезом и отложным воротничком
-    const shirtV = new THREE.Mesh(new THREE.ConeGeometry(0.068, 0.22, 4), whiteMat);
-    shirtV.rotation.x = Math.PI;
-    shirtV.rotation.y = Math.PI / 4;
-    shirtV.scale.set(1.0, 1.0, 0.35);
-    shirtV.position.set(0, 0.26, 0.122);
-
-    const lapelL = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.21, 0.024), suitDarkGreyMat);
-    lapelL.position.set(-0.048, 0.25, 0.128);
+    const lapelL = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.19, 0.018), suitDarkGreyMat);
+    lapelL.position.set(-0.044, 0.26, 0.122);
     lapelL.rotation.z = -0.22;
     lapelL.rotation.y = -0.18;
     const lapelR = lapelL.clone();
-    lapelR.position.x = 0.048;
+    lapelR.position.x = 0.044;
     lapelR.rotation.z = 0.22;
     lapelR.rotation.y = 0.18;
 
-    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.072, 0.018, 10, 18), whiteMat);
+    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.068, 0.016, 10, 18), whiteMat);
     collar.rotation.x = Math.PI / 2 + 0.2;
     collar.position.set(0, 0.365, 0.005);
 
-    // Аккуратные пуговицы на пиджаке
+    // Пуговицы на пиджаке
     [0.14, 0.09].forEach(by => {
-        const btnMesh = new THREE.Mesh(new THREE.SphereGeometry(0.011, 8, 8), goldMat);
-        btnMesh.position.set(0, by, 0.136);
+        const btnMesh = new THREE.Mesh(new THREE.SphereGeometry(0.010, 8, 8), goldMat);
+        btnMesh.position.set(0, by, 0.126);
         chestGroup.add(btnMesh);
     });
 
-    // Изящная шея
-    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.054, 0.11, 14), skinMat);
+    // Шея
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.052, 0.11, 14), skinMat);
     neck.position.set(0, 0.40, 0.0);
-    chestGroup.add(shirtV, lapelL, lapelR, collar, neck);
+    chestGroup.add(shirtFront, lapelL, lapelR, collar, neck);
 
-    // 3. Плавные изогнутые рукава пиджака и кисти рук (TubeGeometry)
+    // 3. Плавные изогнутые рукава пиджака и кисти рук
     [-1, 1].forEach(side => {
         const armCurve = new THREE.CatmullRomCurve3([
-            new THREE.Vector3(side * 0.165, 0.32, -0.01),
-            new THREE.Vector3(side * 0.215, 0.21,  0.04),
-            new THREE.Vector3(side * 0.195, 0.11,  0.14)
+            new THREE.Vector3(side * 0.16, 0.32, -0.01),
+            new THREE.Vector3(side * 0.21, 0.21,  0.04),
+            new THREE.Vector3(side * 0.19, 0.11,  0.14)
         ]);
-        const sleeveGeo = new THREE.TubeGeometry(armCurve, 14, 0.044, 12, false);
+        const sleeveGeo = new THREE.TubeGeometry(armCurve, 14, 0.042, 12, false);
         const sleeve = new THREE.Mesh(sleeveGeo, suitGreyMat);
         sleeve.castShadow = true;
 
-        const shoulderCap = new THREE.Mesh(new THREE.SphereGeometry(0.052, 12, 12), suitGreyMat);
-        shoulderCap.position.set(side * 0.162, 0.32, -0.01);
+        const shoulderCap = new THREE.Mesh(new THREE.SphereGeometry(0.050, 12, 12), suitGreyMat);
+        shoulderCap.position.set(side * 0.158, 0.32, -0.01);
 
-        const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.022, 12), whiteMat);
-        cuff.position.set(side * 0.195, 0.11, 0.14);
+        const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.040, 0.040, 0.020, 12), whiteMat);
+        cuff.position.set(side * 0.19, 0.11, 0.14);
         cuff.rotation.x = 0.72;
 
-        const palm = new THREE.Mesh(new THREE.SphereGeometry(0.036, 12, 12), skinMat);
+        const palm = new THREE.Mesh(new THREE.SphereGeometry(0.034, 12, 12), skinMat);
         palm.scale.set(0.85, 0.75, 1.25);
-        palm.position.set(side * 0.19, 0.085, 0.175);
+        palm.position.set(side * 0.186, 0.088, 0.172);
 
         chestGroup.add(sleeve, shoulderCap, cuff, palm);
     });
     girl.add(chestGroup);
 
-    // 4. Брючины от колена вниз и детализированные белые кроссовки
+    // 4. Брючины от колена вниз (свободно свисают перед троном) и белые кроссовки
     const leftLegPivot = new THREE.Group();
-    leftLegPivot.position.set(-0.095, 0.072, 0.30);
+    leftLegPivot.position.set(-0.092, 0.068, 0.29);
     const rightLegPivot = new THREE.Group();
-    rightLegPivot.position.set(0.095, 0.072, 0.30);
+    rightLegPivot.position.set(0.092, 0.068, 0.29);
 
     [leftLegPivot, rightLegPivot].forEach(lp => {
-        const knee = new THREE.Mesh(new THREE.SphereGeometry(0.059, 12, 12), suitGreyMat);
+        const knee = new THREE.Mesh(new THREE.SphereGeometry(0.056, 12, 12), suitGreyMat);
         knee.position.set(0, 0, 0);
 
         const calfProfile = [
             new THREE.Vector2(0.001, -0.31),
-            new THREE.Vector2(0.050, -0.30),
-            new THREE.Vector2(0.056, -0.15),
-            new THREE.Vector2(0.060,  0.0),
+            new THREE.Vector2(0.048, -0.30),
+            new THREE.Vector2(0.054, -0.15),
+            new THREE.Vector2(0.058,  0.0),
             new THREE.Vector2(0.001,  0.01)
         ];
         const trouserLeg = new THREE.Mesh(new THREE.LatheGeometry(calfProfile, 16), suitGreyMat);
         trouserLeg.position.set(0, 0, 0.01);
-        trouserLeg.rotation.x = -0.06;
+        trouserLeg.rotation.x = -0.05;
         trouserLeg.castShadow = true;
 
-        // Белый кроссовок: обтекаемый верх, мысок, язычок, шнурки и подошва
         const sneakerGroup = new THREE.Group();
         sneakerGroup.position.set(0, -0.325, 0.065);
 
-        const upper = new THREE.Mesh(new THREE.BoxGeometry(0.096, 0.062, 0.14), whiteMat);
+        const upper = new THREE.Mesh(new THREE.BoxGeometry(0.094, 0.060, 0.135), whiteMat);
         upper.castShadow = true;
 
-        const toeCap = new THREE.Mesh(new THREE.SphereGeometry(0.048, 14, 10), whiteMat);
+        const toeCap = new THREE.Mesh(new THREE.SphereGeometry(0.047, 14, 10), whiteMat);
         toeCap.scale.set(1.0, 0.62, 1.22);
-        toeCap.position.set(0, -0.006, 0.068);
+        toeCap.position.set(0, -0.006, 0.065);
         toeCap.castShadow = true;
 
-        const tongue = new THREE.Mesh(new THREE.BoxGeometry(0.046, 0.045, 0.025), whiteMat);
-        tongue.position.set(0, 0.032, 0.022);
+        const tongue = new THREE.Mesh(new THREE.BoxGeometry(0.044, 0.042, 0.024), whiteMat);
+        tongue.position.set(0, 0.030, 0.020);
         tongue.rotation.x = -0.35;
 
-        const sole = new THREE.Mesh(new THREE.BoxGeometry(0.104, 0.022, 0.195), sneakerSoleMat);
-        sole.position.set(0, -0.034, 0.025);
+        const sole = new THREE.Mesh(new THREE.BoxGeometry(0.102, 0.022, 0.19), sneakerSoleMat);
+        sole.position.set(0, -0.033, 0.024);
 
         sneakerGroup.add(upper, toeCap, tongue, sole);
 
-        [0.028, 0.048, 0.068].forEach(lz => {
-            const lace = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.008, 0.01), laceMat);
-            lace.position.set(0, 0.031, lz);
+        [0.026, 0.046, 0.066].forEach(lz => {
+            const lace = new THREE.Mesh(new THREE.BoxGeometry(0.050, 0.008, 0.01), laceMat);
+            lace.position.set(0, 0.030, lz);
             sneakerGroup.add(lace);
         });
 
@@ -601,153 +696,82 @@ function buildRoyalThroneAndKeeper() {
     });
     girl.add(leftLegPivot, rightLegPivot);
 
-    // 5. Голова, мимика и живые русые пряди волос (TubeGeometry)
+    // 5. Голова с текстурированным лицом и гладкое объёмное светло-русое каре с чёлкой
+    const headGroup = new THREE.Group();
+    // 5. Голова с текстурированным лицом и русой причёской с боковой прядью и чёлкой
     const headGroup = new THREE.Group();
     headGroup.position.set(0, 0.66, -0.01);
 
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.205, 28, 24), skinMat);
-    head.scale.set(0.98, 1.03, 0.96);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.20, 32, 24), faceMat);
+    head.rotation.y = -Math.PI / 2;
+    head.scale.set(0.96, 1.02, 0.98);
     head.castShadow = true;
     headGroup.add(head);
 
-    // Базовый объём русых волос (внутренняя шапочка, чтобы не просвечивала кожа)
-    const hairInnerCap = new THREE.Mesh(
-        new THREE.SphereGeometry(0.214, 24, 20, 0, Math.PI * 2, 0, Math.PI * 0.66),
+    // Аккуратный носик
+    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.012, 10, 10), skinMat);
+    nose.scale.set(0.88, 0.76, 1.12);
+    nose.position.set(0, -0.035, 0.196);
+    headGroup.add(nose);
+
+    // Плавный затылок и каре с открытой левой стороной и мягкой косой прядью справа (как на фото)
+    const bobPts = [
+        new THREE.Vector2(0.001,  0.220),
+        new THREE.Vector2(0.135,  0.202),
+        new THREE.Vector2(0.212,  0.132),
+        new THREE.Vector2(0.232,  0.022),
+        new THREE.Vector2(0.234, -0.105),
+        new THREE.Vector2(0.218, -0.205),
+        new THREE.Vector2(0.190, -0.240)
+    ];
+    const bobHairGeo = new THREE.LatheGeometry(bobPts, 32, Math.PI * 0.42, Math.PI * 1.16);
+    const bobHair = new THREE.Mesh(bobHairGeo, hairMat);
+    bobHair.position.set(0, 0.0, -0.014);
+    bobHair.castShadow = true;
+    headGroup.add(bobHair);
+
+    // Верхняя макушка волос
+    const hairCrownCap = new THREE.Mesh(
+        new THREE.SphereGeometry(0.212, 28, 20, 0, Math.PI * 2, 0, Math.PI * 0.43),
         hairMat
     );
-    hairInnerCap.rotation.x = -0.24;
-    hairInnerCap.position.set(0, 0.012, -0.016);
-    headGroup.add(hairInnerCap);
+    hairCrownCap.position.set(0, 0.010, -0.008);
+    headGroup.add(hairCrownCap);
 
-    // Объёмные изогнутые локоны по затылку и бокам (каре с мягким подкручиванием внутрь)
-    const totalStrands = 26;
-    for (let s = 0; s < totalStrands; s++) {
-        const t = s / (totalStrands - 1);
-        // От правого виска через затылок к левому виску
-        const az = THREE.MathUtils.lerp(Math.PI * 0.36, Math.PI * 1.64, t);
-        const sideFactor = Math.abs(Math.sin(az));
-        const lenDrop = 0.25 + sideFactor * 0.06 + Math.sin(s * 2.3) * 0.02;
+    // Мягкая чёлка с лёгким скосом
+    const bangsGeo = new THREE.CylinderGeometry(0.206, 0.214, 0.105, 24, 1, true, -Math.PI * 0.30, Math.PI * 0.62);
+    const bangs = new THREE.Mesh(bangsGeo, hairMat);
+    bangs.position.set(0.012, 0.116, 0.008);
+    bangs.rotation.x = -0.12;
+    bangs.rotation.z = -0.07;
+    bangs.castShadow = true;
+    headGroup.add(bangs);
 
-        const rTop = 0.035;
-        const rMid = 0.228;
-        const rBot = 0.212;
-
-        const curve = new THREE.CatmullRomCurve3([
-            new THREE.Vector3(Math.sin(az) * rTop, 0.212, Math.cos(az) * rTop - 0.01),
-            new THREE.Vector3(Math.sin(az) * (rMid * 0.75), 0.155, Math.cos(az) * (rMid * 0.75) - 0.01),
-            new THREE.Vector3(Math.sin(az) * rMid, 0.01, Math.cos(az) * rMid - 0.015),
-            new THREE.Vector3(Math.sin(az) * rBot, -lenDrop, Math.cos(az) * rBot - 0.005)
-        ]);
-        const radius = 0.024 + (s % 3) * 0.004;
-        const strandGeo = new THREE.TubeGeometry(curve, 14, radius, 8, false);
-        const strandMesh = new THREE.Mesh(strandGeo, hairMat);
-        strandMesh.castShadow = true;
-        headGroup.add(strandMesh);
-    }
-
-    // Многослойная естественная русая чёлка из 13 тонких изогнутых прядок
-    const bangsCount = 13;
-    for (let b = 0; b < bangsCount; b++) {
-        const u = (b / (bangsCount - 1)) * 2 - 1; // от -1 до +1
-        const az = u * 0.88;
-        const tipY = 0.042 + Math.abs(u) * 0.018 + Math.sin(b * 2.7) * 0.012;
-        const bangCurve = new THREE.CatmullRomCurve3([
-            new THREE.Vector3(Math.sin(az) * 0.04, 0.21, Math.cos(az) * 0.04 + 0.02),
-            new THREE.Vector3(Math.sin(az) * 0.175, 0.155, Math.cos(az) * 0.175 + 0.022),
-            new THREE.Vector3(Math.sin(az) * 0.206, tipY, Math.cos(az) * 0.206 + 0.014)
-        ]);
-        const bangGeo = new THREE.TubeGeometry(bangCurve, 10, 0.017 + (b % 2) * 0.004, 7, false);
-        const bangMesh = new THREE.Mesh(bangGeo, hairMat);
-        bangMesh.castShadow = true;
-        headGroup.add(bangMesh);
-    }
-
-    // Большие выразительные глаза с радужкой, зрачком, двойным бликом, ресничками и веками для моргания
-    const scleraGeo = new THREE.SphereGeometry(0.043, 16, 16);
-    const irisGeo = new THREE.SphereGeometry(0.032, 16, 16);
-    const pupilGeo = new THREE.SphereGeometry(0.018, 12, 12);
-    const glintBigGeo = new THREE.SphereGeometry(0.0095, 8, 8);
-    const glintSmallGeo = new THREE.SphereGeometry(0.005, 8, 8);
-    const eyelidGeo = new THREE.SphereGeometry(0.0455, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.55);
-
-    const eyelids = [];
-    [-1, 1].forEach(side => {
-        const ex = side * 0.072;
-        const eyeHolder = new THREE.Group();
-        eyeHolder.position.set(ex, -0.014, 0.184);
-
-        const sclera = new THREE.Mesh(scleraGeo, eyeWhiteMat);
-        sclera.scale.set(1.02, 1.14, 0.72);
-
-        const iris = new THREE.Mesh(irisGeo, eyeIrisMat);
-        iris.scale.set(1.0, 1.12, 0.75);
-        iris.position.set(-side * 0.002, -0.002, 0.012);
-
-        const pupil = new THREE.Mesh(pupilGeo, eyePupilMat);
-        pupil.scale.set(1.0, 1.1, 0.75);
-        pupil.position.set(-side * 0.002, -0.002, 0.024);
-
-        const glint1 = new THREE.Mesh(glintBigGeo, eyeWhiteMat);
-        glint1.position.set(-0.011, 0.011, 0.032);
-
-        const glint2 = new THREE.Mesh(glintSmallGeo, eyeWhiteMat);
-        glint2.position.set(0.010, -0.009, 0.032);
-
-        // Верхняя ресничная дуга
-        const lash = new THREE.Mesh(new THREE.TorusGeometry(0.042, 0.0045, 6, 14, Math.PI * 0.85), lashMat);
-        lash.rotation.z = Math.PI * 0.075;
-        lash.position.set(0, 0.004, 0.016);
-
-        // Подвижное веко для моргания
-        const eyelid = new THREE.Mesh(eyelidGeo, skinMat);
-        eyelid.scale.set(1.04, 1.15, 0.78);
-        eyelid.rotation.x = -Math.PI * 0.52; // в открытом состоянии поднято вверх
-        eyelids.push(eyelid);
-
-        eyeHolder.add(sclera, iris, pupil, glint1, glint2, lash, eyelid);
-        headGroup.add(eyeHolder);
-
-        // Аккуратная русая бровка
-        const brow = new THREE.Mesh(new THREE.BoxGeometry(0.056, 0.009, 0.012), lashMat);
-        brow.position.set(ex, 0.044, 0.188);
-        brow.rotation.z = -side * 0.1;
-        brow.rotation.y = side * 0.32;
-        headGroup.add(brow);
-    });
-
-    // Аккуратный маленький носик и лёгкая улыбка
-    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.015, 10, 10), skinMat);
-    nose.scale.set(0.95, 0.8, 1.15);
-    nose.position.set(0, -0.042, 0.203);
-
-    const smile = new THREE.Mesh(
-        new THREE.TorusGeometry(0.024, 0.004, 6, 12, Math.PI * 0.72),
-        new THREE.MeshBasicMaterial({ color: 0xc96b6b })
-    );
-    smile.rotation.z = Math.PI * 1.14;
-    smile.position.set(0, -0.072, 0.193);
-
-    const cheekGeo = new THREE.CircleGeometry(0.028, 14);
-    const cheekL = new THREE.Mesh(cheekGeo, blushMat);
-    cheekL.position.set(-0.112, -0.054, 0.174);
-    cheekL.rotation.y = -0.48;
-    const cheekR = new THREE.Mesh(cheekGeo, blushMat);
-    cheekR.position.set(0.112, -0.054, 0.174);
-    cheekR.rotation.y = 0.48;
+    // Выразительная боковая прядь справа у виска и щеки (как на фото)
+    const rightSweepCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0.06,  0.18,  0.145),
+        new THREE.Vector3(0.165, 0.10,  0.155),
+        new THREE.Vector3(0.205, -0.03, 0.115),
+        new THREE.Vector3(0.195, -0.16, 0.065)
+    ]);
+    const rightSweep = new THREE.Mesh(new THREE.TubeGeometry(rightSweepCurve, 14, 0.034, 10, false), hairMat);
+    rightSweep.scale.set(0.75, 1.0, 1.25);
+    rightSweep.castShadow = true;
+    headGroup.add(rightSweep);
 
     // Золотая корона Хозяйки кладбища на макушке
     const crownGroup = new THREE.Group();
-    crownGroup.position.set(0, 0.222, 0.005);
-    const crownBase = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.072, 0.042, 14), goldMat);
+    crownGroup.position.set(0, 0.228, 0.005);
+    const crownBase = new THREE.Mesh(new THREE.CylinderGeometry(0.080, 0.070, 0.040, 14), goldMat);
     crownGroup.add(crownBase);
     for (let c = 0; c < 5; c++) {
         const ca = (c / 5) * Math.PI * 2;
-        const spike = new THREE.Mesh(new THREE.ConeGeometry(0.02, 0.052, 6), goldMat);
-        spike.position.set(Math.cos(ca) * 0.072, 0.042, Math.sin(ca) * 0.072);
+        const spike = new THREE.Mesh(new THREE.ConeGeometry(0.019, 0.050, 6), goldMat);
+        spike.position.set(Math.cos(ca) * 0.070, 0.040, Math.sin(ca) * 0.070);
         crownGroup.add(spike);
     }
 
-    headGroup.add(nose, smile, cheekL, cheekR, crownGroup);
+    headGroup.add(crownGroup);
     girl.add(headGroup);
     shrine.add(girl);
 
@@ -765,7 +789,7 @@ function buildRoyalThroneAndKeeper() {
     });
 
     scene.add(shrine);
-    return { headGroup, chestGroup, leftLegPivot, rightLegPivot, eyelids };
+    return { headGroup, chestGroup, leftLegPivot, rightLegPivot, faceMat, faceOpenTex, faceBlinkTex };
 }
 
 const keeperRig = buildRoyalThroneAndKeeper();
@@ -1253,14 +1277,14 @@ function animate() {
     keeperRig.leftLegPivot.rotation.x = Math.sin(tick * 2.2) * 0.15;
     keeperRig.rightLegPivot.rotation.x = Math.sin(tick * 2.2 + Math.PI) * 0.15;
     keeperRig.chestGroup.position.y = 0.12 + Math.sin(tick * 2.6) * 0.006;
-    keeperRig.headGroup.rotation.y = Math.sin(tick * 0.85) * 0.15;
-    keeperRig.headGroup.rotation.z = Math.sin(tick * 1.1) * 0.04;
-
-    // Периодическое естественное моргание веками каждые ~4 секунды
+    // Периодическое естественное моргание каждые ~4 секунды
     const blinkCycle = (tick * 0.32) % 1.0;
-    const blinkAmount = blinkCycle > 0.94 ? Math.sin(((blinkCycle - 0.94) / 0.06) * Math.PI) : 0;
-    const lidRotX = THREE.MathUtils.lerp(-Math.PI * 0.52, 0.05, blinkAmount);
-    keeperRig.eyelids.forEach(lid => { lid.rotation.x = lidRotX; });
+    const isBlinking = blinkCycle > 0.955;
+    const targetFaceTex = isBlinking ? keeperRig.faceBlinkTex : keeperRig.faceOpenTex;
+    if (keeperRig.faceMat.map !== targetFaceTex) {
+        keeperRig.faceMat.map = targetFaceTex;
+        keeperRig.faceMat.needsUpdate = true;
+    }
 
     // Полёт призраков непрозвоненных душ всего отдела в пределах острова
     const maxR = GROUND_RADIUS - 1.4;
