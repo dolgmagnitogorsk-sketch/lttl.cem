@@ -4,7 +4,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz6qz3lzq61SHy7TmMYMdHf5NsSM-Kg3dCiaLy_H6ZkXrsCQCMrxGDWdNMXSU5DxzI0RQ/exec';
 const STORAGE_KEY = 'mmk_keeper_session_v1';
-const KEEPER_TOKEN = '7c91e4a2'; // Ключ доступа Хозяйки (?k=7c91e4a2)
+const KEEPER_TOKEN = '7c91e4a2';
 
 const GROUND_RADIUS = 23.5;
 const MAX_SLOTS = 240;
@@ -78,23 +78,21 @@ if (!checkKeeperAccess()) {
     });
 }
 
+// Надёжный арифметический генератор случайных чисел без побитовых сдвигов
 function hashSeed(str) {
     let h = 2166136261;
     for (let i = 0; i < str.length; i++) {
-        h ^= str.charCodeAt(i);
-        h = Math.imul(h, 16777619);
+        h = (h * 31 + str.charCodeAt(i)) % 2147483647;
     }
-    return Math.abs(h);
+    return (h % 2147483646) + 1;
 }
 
-function mulberry32(seed) {
-    let a = seed | 0;
+function createRng(seed) {
+    let s = Math.abs(Math.floor(Number(seed) || 1)) % 2147483646;
+    if (s <= 0) s = 1;
     return function () {
-        a = (a + 0x6D2B79F5) | 0;
-        let t = Math.imul(a ^ (a >> 15), 1 | a);
-        t = (t + Math.imul(t ^ (t >> 7), 61 | t)) ^ t;
-        const val = (t ^ (t >> 14)) >>> 0;
-        return val / 4294967296;
+        s = (s * 48271) % 2147483647;
+        return (s - 1) / 2147483646;
     };
 }
 
@@ -122,7 +120,7 @@ function createNaturalGroundTexture() {
     c.width = size;
     c.height = size;
     const ctx = c.getContext('2d');
-    const rand = mulberry32(424242);
+    const rand = createRng(424242);
 
     ctx.fillStyle = '#4e6b2b';
     ctx.fillRect(0, 0, size, size);
@@ -169,7 +167,7 @@ function createGrassTuftCardTexture(withFlowers = false) {
     c.height = size;
     const ctx = c.getContext('2d');
     ctx.clearRect(0, 0, size, size);
-    const rand = mulberry32(withFlowers ? 70707 : 60606);
+    const rand = createRng(withFlowers ? 70707 : 60606);
 
     for (let i = 0; i < 22; i++) {
         const t = i / 21;
@@ -193,13 +191,11 @@ function createGrassTuftCardTexture(withFlowers = false) {
         ctx.quadraticCurveTo(ctrlX, ctrlY, tipX, tipY);
         ctx.stroke();
 
-        if (withFlowers) {
-            if (i % 5 === 2) {
-                ctx.fillStyle = rand() > 0.45 ? '#fffdf0' : '#ffd54f';
-                ctx.beginPath();
-                ctx.arc(tipX, tipY, 3.0, 0, Math.PI * 2);
-                ctx.fill();
-            }
+        if (withFlowers && i % 5 === 2) {
+            ctx.fillStyle = rand() > 0.45 ? '#fffdf0' : '#ffd54f';
+            ctx.beginPath();
+            ctx.arc(tipX, tipY, 3.0, 0, Math.PI * 2);
+            ctx.fill();
         }
     }
     const tex = new THREE.CanvasTexture(c);
@@ -214,7 +210,7 @@ function createFoliageClusterTexture(mode = 'leaf') {
     c.height = size;
     const ctx = c.getContext('2d');
     ctx.clearRect(0, 0, size, size);
-    const rand = mulberry32(mode === 'pine' ? 881122 : (mode === 'bush' ? 445566 : 223344));
+    const rand = createRng(mode === 'pine' ? 881122 : (mode === 'bush' ? 445566 : 223344));
     const cx = size / 2;
     const cy = size / 2;
 
@@ -262,14 +258,13 @@ function createFoliageClusterTexture(mode = 'leaf') {
     return tex;
 }
 
-// Текстура шелковистых русых волос с тонкими прядями
 function createHairStrandTexture() {
     const size = 256;
     const c = document.createElement('canvas');
     c.width = size;
     c.height = size;
     const ctx = c.getContext('2d');
-    const rand = mulberry32(918273);
+    const rand = createRng(918273);
 
     const baseGrad = ctx.createLinearGradient(0, 0, 0, size);
     baseGrad.addColorStop(0, '#b59978');
@@ -300,7 +295,6 @@ function createHairStrandTexture() {
     return tex;
 }
 
-// Аккуратная текстура лица: крупные серые глаза, аккуратные брови и лёгкая полуулыбка
 function createKeeperFaceTexture(isBlinking = false) {
     const w = 512;
     const h = 256;
@@ -758,7 +752,6 @@ function buildRoyalThroneAndKeeper() {
         const toeCap = new THREE.Mesh(new THREE.SphereGeometry(0.047, 14, 10), whiteMat);
         toeCap.scale.set(1.0, 0.62, 1.22);
         toeCap.position.set(0, -0.006, 0.065);
-        toeCap.castShadow = true;
 
         const tongue = new THREE.Mesh(new THREE.BoxGeometry(0.044, 0.042, 0.024), whiteMat);
         tongue.position.set(0, 0.030, 0.020);
@@ -866,25 +859,21 @@ const keeperRig = buildRoyalThroneAndKeeper();
 const slotsGroup = new THREE.Group();
 scene.add(slotsGroup);
 
-// 1. Геометрия плитки
 const tileGeo = new THREE.BoxGeometry(1.42, 0.05, 2.25);
 tileGeo.translate(0, -0.01, 0);
 
-// 2. Геометрия стелы и тумбы (разделены, т.к. стела масштабируется от среднего чека)
 const pedGeo = new THREE.BoxGeometry(1.0, 0.2, 0.38);
 pedGeo.translate(0, 0.1, -0.35);
 
 const steleGeo = new THREE.BoxGeometry(0.82, 1.48, 0.18);
 steleGeo.translate(0, 0.74, 0);
 
-// 3. Объединённая геометрия цветника (бордюры + земля)
 const bL = new THREE.BoxGeometry(0.09, 0.14, 1.05).translate(-0.42, 0.07, 0.34);
 const bR = new THREE.BoxGeometry(0.09, 0.14, 1.05).translate(0.42, 0.07, 0.34);
 const bF = new THREE.BoxGeometry(0.75, 0.14, 0.09).translate(0, 0.07, 0.82);
 const curbMergedGeo = mergeGeometries([bL, bR, bF]);
 const soilGeo = new THREE.BoxGeometry(0.74, 0.07, 0.96).translate(0, 0.035, 0.34);
 
-// 4. Объединённая геометрия оградки (4 перекладины + 4 столбика в один меш)
 const w = 1.44, d = 2.26, h = 0.56;
 const fenceParts = [
     new THREE.BoxGeometry(w, 0.045, 0.045).translate(0, h, -d / 2),
@@ -897,7 +886,6 @@ const fenceParts = [
 });
 const fenceMergedGeo = mergeGeometries(fenceParts);
 
-// Материалы
 const pedMat = new THREE.MeshStandardMaterial({ color: 0x455a64, roughness: 0.62, metalness: 0.18 });
 const steleMat = new THREE.MeshStandardMaterial({ color: 0x90a4ae, roughness: 0.55, metalness: 0.2 });
 const curbMat = new THREE.MeshStandardMaterial({ color: 0x78909c, roughness: 0.65 });
@@ -905,7 +893,6 @@ const soilMat = new THREE.MeshStandardMaterial({ color: 0x3e3531, roughness: 0.9
 const tileMat = new THREE.MeshStandardMaterial({ color: 0x78909c, roughness: 0.72 });
 const fenceMat = new THREE.MeshStandardMaterial({ color: 0x263238, metalness: 0.7, roughness: 0.38 });
 
-// Создание InstancedMesh (всего 6 объектов вместо 2400+)
 const instTile = new THREE.InstancedMesh(tileGeo, tileMat, MAX_SLOTS);
 const instPed = new THREE.InstancedMesh(pedGeo, pedMat, MAX_SLOTS);
 const instStele = new THREE.InstancedMesh(steleGeo, steleMat, MAX_SLOTS);
@@ -927,7 +914,7 @@ function isCarpetZone(x, z) {
 }
 
 function generateDepartmentCoords(count) {
-    const rand = mulberry32(20261203);
+    const rand = createRng(20261203);
     const pts = [];
     const maxR = GROUND_RADIUS * 0.86;
     for (let i = 0; i < count; i++) {
@@ -957,7 +944,7 @@ function generateDepartmentCoords(count) {
 
 const deptCoords = generateDepartmentCoords(MAX_SLOTS);
 
-// === ДЕКОРАТИВНЫЕ ДЕРЕВЬЯ И КУСТЫ (КАК В ОСНОВНОМ ПРИЛОЖЕНИИ) ===
+// === ДЕКОРАТИВНЫЕ ДЕРЕВЬЯ И КУСТЫ ===
 const natureGroup = new THREE.Group();
 scene.add(natureGroup);
 
@@ -984,7 +971,7 @@ const cardGeo = new THREE.PlaneGeometry(0.95, 0.95);
 
 function createMergedTreeObject(variantIndex) {
     const g = new THREE.Group();
-    const rand = mulberry32(314159 + variantIndex * 97);
+    const rand = createRng(314159 + variantIndex * 97);
     const trunkGeos = [];
     const foliageGeos = [];
     const m4 = new THREE.Matrix4();
@@ -1056,7 +1043,7 @@ function createMergedTreeObject(variantIndex) {
 }
 
 function createMergedBushObject(variantIndex = 0) {
-    const rand = mulberry32(771133 + variantIndex * 53);
+    const rand = createRng(771133 + variantIndex * 53);
     const geos = [];
     const m4 = new THREE.Matrix4();
     const euler = new THREE.Euler();
@@ -1164,7 +1151,7 @@ for (let i = 0; i < MAX_CLOUDS; i++) {
 }
 
 function updateMonthlyNature(sheetLabel, activeSlotCoords, activeSlotCount, normP) {
-    const rand = mulberry32(hashSeed('keeper_month_' + (sheetLabel || 'Ноябрь')));
+    const rand = createRng(hashSeed('keeper_month_' + (sheetLabel || 'Ноябрь')));
 
     const isSafeSpot = (x, z, minObjDist, minCenterDist) => {
         if (Math.hypot(x, z) < minCenterDist) return false;
@@ -1179,7 +1166,7 @@ function updateMonthlyNature(sheetLabel, activeSlotCoords, activeSlotCount, norm
 
     const placedProps = [];
 
-    const activeTrees = 12 + Math.floor(rand() * (MAX_TREES - 11));
+    const activeTrees = 14 + Math.floor(rand() * (MAX_TREES - 13));
     for (let i = 0; i < MAX_TREES; i++) {
         const tr = treePool[i];
         if (i < activeTrees) {
@@ -1209,7 +1196,7 @@ function updateMonthlyNature(sheetLabel, activeSlotCoords, activeSlotCount, norm
         }
     }
 
-    const activeBushes = 16 + Math.floor(rand() * (MAX_BUSHES - 15));
+    const activeBushes = 18 + Math.floor(rand() * (MAX_BUSHES - 17));
     for (let i = 0; i < MAX_BUSHES; i++) {
         const bs = bushPool[i];
         if (i < activeBushes) {
@@ -1299,7 +1286,7 @@ const grassMeshA = new THREE.InstancedMesh(tuftGeo, tuftMat, grassCount);
 const grassMeshB = new THREE.InstancedMesh(tuftGeo, tuftMat, grassCount);
 
 function initIslandGrass() {
-    const rand = mulberry32(551199);
+    const rand = createRng(551199);
     const dummy = new THREE.Object3D();
     let placed = 0;
     for (let attempt = 0; attempt < 7200 && placed < grassCount; attempt++) {
@@ -1518,7 +1505,7 @@ function applyDepartmentToScene(managersList) {
         im.instanceMatrix.needsUpdate = true;
     });
 
-    const rand = mulberry32(998877);
+    const rand = createRng(998877);
     const ghostCount = Math.min(MAX_GHOSTS, totalUncalled);
     for (let i = 0; i < MAX_GHOSTS; i++) {
         const gp = ghostPool[i];
@@ -1588,9 +1575,7 @@ function sortSheets(list) {
     return [...list].sort((a, b) => {
         const ia = MONTH_ORDER.findIndex(m => a.toLowerCase().startsWith(m.toLowerCase()));
         const ib = MONTH_ORDER.findIndex(m => b.toLowerCase().startsWith(m.toLowerCase()));
-        if (ia !== -1) {
-            if (ib !== -1) return ia - ib;
-        }
+        if (ia !== -1 && ib !== -1) return ia - ib;
         return a.localeCompare(b, 'ru');
     });
 }
@@ -1606,8 +1591,8 @@ function syncSheetsUI(sheetsList, active) {
         opt.textContent = s;
         sheetSelect.appendChild(opt);
     });
-    if (active) {
-        if (availableSheets.includes(active)) sheetSelect.value = active;
+    if (active && availableSheets.includes(active)) {
+        sheetSelect.value = active;
     }
     const idx = availableSheets.indexOf(sheetSelect.value);
     prevMonthBtn.disabled = idx <= 0;
@@ -1622,13 +1607,11 @@ async function loadDepartmentData(notify = true) {
         const r = await fetch(url, { method: 'GET', cache: 'no-store' });
         if (!r.ok) throw new Error('HTTP ' + r.status);
         const res = await r.json();
-        if (res && res.ok) {
-            if (Array.isArray(res.managers) && res.managers.length) {
-                if (res.sheet) currentSheetName = res.sheet;
-                syncSheetsUI(res.sheets, currentSheetName);
-                applyDepartmentToScene(res.managers);
-                if (notify) showToast('Обновлены владения за месяц: ' + currentSheetName);
-            }
+        if (res && res.ok && Array.isArray(res.managers) && res.managers.length) {
+            if (res.sheet) currentSheetName = res.sheet;
+            syncSheetsUI(res.sheets, currentSheetName);
+            applyDepartmentToScene(res.managers);
+            if (notify) showToast('Обновлены владения за месяц: ' + currentSheetName);
         }
     } catch (e) {
         if (notify) showToast('Показаны кэшированные данные отдела');
@@ -1651,11 +1634,9 @@ prevMonthBtn.addEventListener('click', () => {
 });
 nextMonthBtn.addEventListener('click', () => {
     const idx = availableSheets.indexOf(currentSheetName);
-    if (idx !== -1) {
-        if (idx < availableSheets.length - 1) {
-            sheetSelect.value = availableSheets[idx + 1];
-            sheetSelect.dispatchEvent(new Event('change'));
-        }
+    if (idx !== -1 && idx < availableSheets.length - 1) {
+        sheetSelect.value = availableSheets[idx + 1];
+        sheetSelect.dispatchEvent(new Event('change'));
     }
 });
 
@@ -1747,11 +1728,9 @@ function animate() {
         let gx = gp.baseX + Math.cos(t) * gp.orbitR;
         let gz = gp.baseZ + Math.sin(t) * gp.orbitR;
         const dist = Math.hypot(gx, gz);
-        if (dist > maxR) {
-            if (dist > 0.0001) {
-                gx *= maxR / dist;
-                gz *= maxR / dist;
-            }
+        if (dist > maxR && dist > 0.0001) {
+            gx *= maxR / dist;
+            gz *= maxR / dist;
         }
         const gy = Math.max(0.9, gp.baseY + Math.sin(tick * 2.0 + gp.phase) * gp.bobAmp);
         gp.mesh.position.set(gx, gy, gz);
