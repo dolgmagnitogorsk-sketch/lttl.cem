@@ -376,41 +376,42 @@ function buildRoyalThroneAndKeeper() {
 
     // === МАЛЕНЬКАЯ ДЕВОЧКА С ЧЁЛКОЙ — САМА ХОЗЯЙКА КЛАДБИЩА (в сером брючном костюмчике и белых кроссовках) ===
     const girl = new THREE.Group();
-    girl.position.set(0, 0.63, 0.05);
+    girl.position.set(0, 0.65, 0.22);
 
     const skinMat = new THREE.MeshStandardMaterial({ color: 0xf7dfd4, roughness: 0.65 });
     const suitGreyMat = new THREE.MeshStandardMaterial({ color: 0x5c6470, roughness: 0.72, metalness: 0.06 });
     const suitDarkGreyMat = new THREE.MeshStandardMaterial({ color: 0x434a54, roughness: 0.75 });
     const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.55 });
     const sneakerSoleMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.65 });
-    const hairMat = new THREE.MeshStandardMaterial({ color: 0x1f1924, roughness: 0.68 });
-    const eyeGirlMat = new THREE.MeshBasicMaterial({ color: 0x2b1b3d });
+    const hairMat = new THREE.MeshStandardMaterial({ color: 0x9e7b56, roughness: 0.66 });
+    const eyeWhiteMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const eyeGirlMat = new THREE.MeshBasicMaterial({ color: 0x2b2118 });
     const blushMat = new THREE.MeshBasicMaterial({ color: 0xf48fb1, transparent: true, opacity: 0.45 });
 
     // Сидячая часть серых брючек на подушке трона (бёдра)
-    const pelvis = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.13, 0.34), suitGreyMat);
-    pelvis.position.set(0, 0.07, 0.14);
+    const pelvis = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.13, 0.30), suitGreyMat);
+    pelvis.position.set(0, 0.07, 0.06);
     pelvis.castShadow = true;
 
     [-0.095, 0.095].forEach(tx => {
-        const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.062, 0.30, 12), suitGreyMat);
+        const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.062, 0.28, 12), suitGreyMat);
         thigh.rotation.x = Math.PI / 2;
-        thigh.position.set(tx, 0.07, 0.24);
+        thigh.position.set(tx, 0.07, 0.16);
         thigh.castShadow = true;
         girl.add(thigh);
     });
 
     // Серый пиджачок-жакет
     const jacket = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.175, 0.36, 14), suitGreyMat);
-    jacket.position.set(0, 0.29, 0.02);
+    jacket.position.set(0, 0.29, -0.02);
     jacket.castShadow = true;
 
     // Белая рубашка/топ под пиджаком (V-вырез спереди) и воротничок
     const shirtFront = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.24, 0.04), whiteMat);
-    shirtFront.position.set(0, 0.34, 0.145);
+    shirtFront.position.set(0, 0.34, 0.105);
 
     const lapelL = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.22, 0.03), suitDarkGreyMat);
-    lapelL.position.set(-0.055, 0.35, 0.155);
+    lapelL.position.set(-0.055, 0.35, 0.115);
     lapelL.rotation.z = -0.18;
     const lapelR = lapelL.clone();
     lapelR.position.x = 0.055;
@@ -418,68 +419,68 @@ function buildRoyalThroneAndKeeper() {
 
     const collar = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.024, 8, 16), whiteMat);
     collar.rotation.x = Math.PI / 2 + 0.15;
-    collar.position.set(0, 0.47, 0.03);
+    collar.position.set(0, 0.47, -0.01);
 
     // Рукава серого пиджака и кисти рук
     [-0.20, 0.20].forEach(ax => {
         const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.068, 10, 10), suitGreyMat);
-        shoulder.position.set(ax, 0.41, 0.02);
+        shoulder.position.set(ax, 0.41, -0.02);
 
         const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.046, 0.24, 10), suitGreyMat);
-        sleeve.position.set(ax * 1.12, 0.28, 0.10);
+        sleeve.position.set(ax * 1.12, 0.28, 0.06);
         sleeve.rotation.x = -0.62;
         sleeve.rotation.z = ax > 0 ? -0.22 : 0.22;
         sleeve.castShadow = true;
 
         const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.047, 0.047, 0.025, 10), whiteMat);
-        cuff.position.set(ax * 1.18, 0.18, 0.17);
+        cuff.position.set(ax * 1.18, 0.18, 0.13);
         cuff.rotation.x = -0.62;
 
         const hand = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 10), skinMat);
-        hand.position.set(ax * 1.20, 0.15, 0.20);
+        hand.position.set(ax * 1.20, 0.15, 0.16);
 
         girl.add(shoulder, sleeve, cuff, hand);
     });
 
-    // Брючины от колена вниз и белые кроссовки на ногах
+    // Брючины от колена вниз и белые кроссовки на ногах (чётко перед краем подушки трона)
     const leftLegPivot = new THREE.Group();
-    leftLegPivot.position.set(-0.095, 0.07, 0.38);
+    leftLegPivot.position.set(-0.095, 0.07, 0.30);
     const rightLegPivot = new THREE.Group();
-    rightLegPivot.position.set(0.095, 0.07, 0.38);
+    rightLegPivot.position.set(0.095, 0.07, 0.30);
 
     [leftLegPivot, rightLegPivot].forEach(lp => {
-        const trouserLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.054, 0.30, 12), suitGreyMat);
-        trouserLeg.position.set(0, -0.14, 0.02);
-        trouserLeg.rotation.x = -0.12;
+        const trouserLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.054, 0.32, 12), suitGreyMat);
+        trouserLeg.position.set(0, -0.15, 0.02);
+        trouserLeg.rotation.x = -0.08;
         trouserLeg.castShadow = true;
 
         // Белый кроссовок (верх, носок и рельефная подошва)
-        const sneakerBody = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.065, 0.17), whiteMat);
-        sneakerBody.position.set(0, -0.30, 0.065);
+        const sneakerBody = new THREE.Mesh(new THREE.BoxGeometry(0.105, 0.068, 0.18), whiteMat);
+        sneakerBody.position.set(0, -0.32, 0.07);
         sneakerBody.castShadow = true;
 
-        const sneakerToe = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), whiteMat);
+        const sneakerToe = new THREE.Mesh(new THREE.SphereGeometry(0.052, 10, 8), whiteMat);
         sneakerToe.scale.set(1.0, 0.65, 1.1);
-        sneakerToe.position.set(0, -0.305, 0.145);
+        sneakerToe.position.set(0, -0.325, 0.15);
 
-        const sneakerSole = new THREE.Mesh(new THREE.BoxGeometry(0.106, 0.022, 0.19), sneakerSoleMat);
-        sneakerSole.position.set(0, -0.335, 0.075);
+        const sneakerSole = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.022, 0.20), sneakerSoleMat);
+        sneakerSole.position.set(0, -0.355, 0.08);
 
         lp.add(trouserLeg, sneakerBody, sneakerToe, sneakerSole);
     });
     girl.add(pelvis, jacket, shirtFront, lapelL, lapelR, collar, leftLegPivot, rightLegPivot);
 
-    // Голова и выразительная причёска с прямой густой чёлкой
+    // Голова и выразительная русая причёска с прямой густой чёлкой
     const headGroup = new THREE.Group();
-    headGroup.position.set(0, 0.68, 0.03);
+    headGroup.position.set(0, 0.68, -0.01);
 
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.21, 20, 18), skinMat);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.215, 22, 20), skinMat);
     head.castShadow = true;
     headGroup.add(head);
 
-    // Основная шапка волос (каре, закрывающее затылок и бока)
+    // Основная шапка русых волос (каре, закрывающее затылок и бока)
     const hairBack = new THREE.Mesh(
-        new THREE.SphereGeometry(0.228, 20, 18, 0, Math.PI * 2, 0, Math.PI * 0.68),
+        new THREE.SphereGeometry(0.232, 22, 20, 0, Math.PI * 2, 0, Math.PI * 0.68),
         hairMat
     );
     hairBack.rotation.x = -0.22;
@@ -487,8 +488,8 @@ function buildRoyalThroneAndKeeper() {
     headGroup.add(hairBack);
 
     // Боковые пряди каре
-    [-0.185, 0.185].forEach(hx => {
-        const sideLock = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.068, 0.32, 10), hairMat);
+    [-0.188, 0.188].forEach(hx => {
+        const sideLock = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.07, 0.33, 10), hairMat);
         sideLock.position.set(hx, -0.06, 0.02);
         sideLock.rotation.z = hx > 0 ? -0.12 : 0.12;
         headGroup.add(sideLock);
@@ -496,37 +497,50 @@ function buildRoyalThroneAndKeeper() {
 
     // Густая прямая чёлка на лбу
     const bangsMain = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.212, 0.218, 0.11, 18, 1, false, -Math.PI * 0.38, Math.PI * 0.76),
+        new THREE.CylinderGeometry(0.215, 0.222, 0.105, 18, 1, false, -Math.PI * 0.38, Math.PI * 0.76),
         hairMat
     );
-    bangsMain.position.set(0, 0.085, 0.018);
+    bangsMain.position.set(0, 0.095, 0.018);
     bangsMain.rotation.x = 0.08;
     headGroup.add(bangsMain);
 
     // Отдельные прядки чёлки для живого силуэта
     for (let b = -3; b <= 3; b++) {
-        const strand = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.095, 0.035), hairMat);
+        const strand = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.088, 0.035), hairMat);
         const ang = b * 0.19;
-        strand.position.set(Math.sin(ang) * 0.195, 0.068, Math.cos(ang) * 0.195);
+        strand.position.set(Math.sin(ang) * 0.198, 0.076, Math.cos(ang) * 0.198);
         strand.rotation.y = ang;
         strand.rotation.x = -0.12;
         headGroup.add(strand);
     }
 
-    // Глаза и лёгкий румянец
-    const eyeGeo = new THREE.SphereGeometry(0.026, 10, 10);
-    const eyeL = new THREE.Mesh(eyeGeo, eyeGirlMat);
-    eyeL.position.set(-0.072, -0.01, 0.196);
-    const eyeR = new THREE.Mesh(eyeGeo, eyeGirlMat);
-    eyeR.position.set(0.072, -0.01, 0.196);
+    // Большие выразительные глаза с бликами и лёгкий румянец
+    const scleraGeo = new THREE.SphereGeometry(0.044, 14, 14);
+    const irisGeo = new THREE.SphereGeometry(0.033, 14, 14);
+    const glintGeo = new THREE.SphereGeometry(0.011, 8, 8);
 
-    const cheekGeo = new THREE.CircleGeometry(0.028, 12);
+    [-0.074, 0.074].forEach(ex => {
+        const sclera = new THREE.Mesh(scleraGeo, eyeWhiteMat);
+        sclera.scale.set(1.0, 1.12, 0.75);
+        sclera.position.set(ex, -0.012, 0.192);
+
+        const iris = new THREE.Mesh(irisGeo, eyeGirlMat);
+        iris.scale.set(1.0, 1.12, 0.8);
+        iris.position.set(ex * 0.98, -0.014, 0.205);
+
+        const glint = new THREE.Mesh(glintGeo, eyeWhiteMat);
+        glint.position.set(ex - 0.011, 0.001, 0.226);
+
+        headGroup.add(sclera, iris, glint);
+    });
+
+    const cheekGeo = new THREE.CircleGeometry(0.03, 12);
     const cheekL = new THREE.Mesh(cheekGeo, blushMat);
-    cheekL.position.set(-0.105, -0.045, 0.185);
-    cheekL.rotation.y = -0.45;
+    cheekL.position.set(-0.115, -0.055, 0.184);
+    cheekL.rotation.y = -0.48;
     const cheekR = new THREE.Mesh(cheekGeo, blushMat);
-    cheekR.position.set(0.105, -0.045, 0.185);
-    cheekR.rotation.y = 0.45;
+    cheekR.position.set(0.115, -0.055, 0.184);
+    cheekR.rotation.y = 0.48;
 
     // Маленькая золотая корона Хозяйки кладбища на макушке
     const crownGroup = new THREE.Group();
