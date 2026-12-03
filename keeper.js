@@ -8,6 +8,10 @@ const KEEPER_TOKEN = '7c91e4a2'; // Персональный ключ досту
 const GROUND_RADIUS = 23.5;
 const MAX_SLOTS = 240;
 const MAX_GHOSTS = 64;
+const MAX_TREES = 28;
+const MAX_BUSHES = 36;
+const MAX_BIRDS = 12;
+const MAX_CLOUDS = 18;
 
 const SEED_MANAGERS = [
     { id: 'Абрамова Юлия', name: 'Абрамова Юлия', monumentsFact: 7, monumentsPlan: 7, avgCheckStone: 69473, fencesFact: 0, impFact: 0, rankPlace: 8, uncalledCount: 1 },
@@ -219,7 +223,7 @@ function createHairStrandTexture() {
     return tex;
 }
 
-// Аккуратная текстура лица по фото: серые глаза, аккуратные брови и лёгкая полуулыбка
+// Аккуратная текстура лица по фото: крупные серые глаза, аккуратные брови и лёгкая полуулыбка
 function createKeeperFaceTexture(isBlinking = false) {
     const w = 512;
     const h = 256;
@@ -234,86 +238,116 @@ function createKeeperFaceTexture(isBlinking = false) {
 
     const cx = w * 0.5;
     const eyeY = h * 0.53;
-    const eyeOffX = 28;
+    const eyeOffX = 27;
 
     // Лёгкий естественный румянец
     [-1, 1].forEach(side => {
-        const bx = cx + side * 42;
+        const bx = cx + side * 40;
         const by = eyeY + 18;
-        const g = ctx.createRadialGradient(bx, by, 2, bx, by, 13);
-        g.addColorStop(0, 'rgba(225, 138, 142, 0.30)');
+        const g = ctx.createRadialGradient(bx, by, 2, bx, by, 11);
+        g.addColorStop(0, 'rgba(225, 138, 142, 0.24)');
         g.addColorStop(1, 'rgba(225, 138, 142, 0)');
         ctx.fillStyle = g;
         ctx.beginPath();
-        ctx.arc(bx, by, 13, 0, Math.PI * 2);
+        ctx.arc(bx, by, 11, 0, Math.PI * 2);
         ctx.fill();
     });
 
-    // Выразительные серые глаза и аккуратные русые брови
+    // Увеличенные выразительные серые глаза и аккуратные русые брови
     [-1, 1].forEach(side => {
         const ex = cx + side * eyeOffX;
 
         ctx.strokeStyle = '#7a6045';
-        ctx.lineWidth = 3.0;
+        ctx.lineWidth = 2.8;
         ctx.lineCap = 'round';
         ctx.beginPath();
-        ctx.moveTo(ex - side * 12, eyeY - 16);
-        ctx.quadraticCurveTo(ex, eyeY - 20, ex + side * 12, eyeY - 14);
+        ctx.moveTo(ex - side * 13, eyeY - 19);
+        ctx.quadraticCurveTo(ex, eyeY - 23, ex + side * 13, eyeY - 17);
         ctx.stroke();
 
         if (isBlinking) {
             ctx.strokeStyle = '#4a382b';
-            ctx.lineWidth = 3.0;
+            ctx.lineWidth = 3.2;
             ctx.beginPath();
-            ctx.moveTo(ex - 11, eyeY + 2);
-            ctx.quadraticCurveTo(ex, eyeY + 5, ex + 11, eyeY + 2);
+            ctx.moveTo(ex - 13, eyeY + 2);
+            ctx.quadraticCurveTo(ex, eyeY + 6, ex + 13, eyeY + 2);
             ctx.stroke();
         } else {
             ctx.fillStyle = '#ffffff';
             ctx.beginPath();
-            ctx.ellipse(ex, eyeY, 11.5, 9.2, 0, 0, Math.PI * 2);
+            ctx.ellipse(ex, eyeY, 14.2, 11.5, 0, 0, Math.PI * 2);
             ctx.fill();
 
-            const irisGrad = ctx.createRadialGradient(ex, eyeY - 1, 2, ex, eyeY, 8);
-            irisGrad.addColorStop(0, '#93a5b3');
+            const irisGrad = ctx.createRadialGradient(ex, eyeY - 1, 2.5, ex, eyeY, 9.8);
+            irisGrad.addColorStop(0, '#9cb0bf');
             irisGrad.addColorStop(0.68, '#667785');
-            irisGrad.addColorStop(1, '#475561');
+            irisGrad.addColorStop(1, '#43515c');
             ctx.fillStyle = irisGrad;
             ctx.beginPath();
-            ctx.arc(ex, eyeY + 0.5, 7.6, 0, Math.PI * 2);
+            ctx.arc(ex, eyeY + 0.5, 9.5, 0, Math.PI * 2);
             ctx.fill();
 
             ctx.fillStyle = '#1b2026';
             ctx.beginPath();
-            ctx.arc(ex, eyeY + 0.5, 3.7, 0, Math.PI * 2);
+            ctx.arc(ex, eyeY + 0.5, 4.6, 0, Math.PI * 2);
             ctx.fill();
 
             ctx.fillStyle = '#ffffff';
             ctx.beginPath();
-            ctx.arc(ex - 2.6, eyeY - 2.3, 2.2, 0, Math.PI * 2);
+            ctx.arc(ex - 3.2, eyeY - 2.8, 2.7, 0, Math.PI * 2);
             ctx.fill();
             ctx.beginPath();
-            ctx.arc(ex + 2.3, eyeY + 2.1, 1.0, 0, Math.PI * 2);
+            ctx.arc(ex + 2.8, eyeY + 2.5, 1.2, 0, Math.PI * 2);
             ctx.fill();
 
             ctx.strokeStyle = '#3b2d22';
-            ctx.lineWidth = 2.6;
+            ctx.lineWidth = 3.0;
             ctx.lineCap = 'round';
             ctx.beginPath();
-            ctx.ellipse(ex, eyeY + 0.5, 11.7, 9.2, 0, Math.PI * 1.12, Math.PI * 1.88);
+            ctx.ellipse(ex, eyeY + 0.5, 14.4, 11.5, 0, Math.PI * 1.12, Math.PI * 1.88);
             ctx.stroke();
         }
     });
 
     // Спокойная тёплая полуулыбка
     ctx.strokeStyle = '#b96b6b';
-    ctx.lineWidth = 2.4;
+    ctx.lineWidth = 2.3;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(cx - 10, eyeY + 25);
-    ctx.quadraticCurveTo(cx + 1, eyeY + 30, cx + 11, eyeY + 24);
+    ctx.moveTo(cx - 9, eyeY + 26);
+    ctx.quadraticCurveTo(cx + 1, eyeY + 30.5, cx + 10, eyeY + 25);
     ctx.stroke();
 
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+}
+
+// Мягкая текстура облака для объёмных облачных гряд
+function createCloudPuffTexture() {
+    const size = 256;
+    const c = document.createElement('canvas');
+    c.width = size; c.height = size;
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, size, size);
+    const half = size / 2;
+    const blobs = [
+        { x: half, y: half * 1.02, r: half * 0.9, a: 0.65 },
+        { x: half * 0.72, y: half * 1.08, r: half * 0.72, a: 0.55 },
+        { x: half * 1.28, y: half * 1.06, r: half * 0.72, a: 0.55 },
+        { x: half * 0.95, y: half * 0.78, r: half * 0.68, a: 0.52 },
+        { x: half * 1.15, y: half * 0.82, r: half * 0.64, a: 0.50 }
+    ];
+    blobs.forEach(b => {
+        const g = ctx.createRadialGradient(b.x, b.y, b.r * 0.08, b.x, b.y, b.r);
+        g.addColorStop(0, `rgba(255, 255, 255, ${b.a})`);
+        g.addColorStop(0.55, `rgba(255, 255, 255, ${b.a * 0.58})`);
+        g.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.fill();
+    });
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
     return tex;
@@ -699,63 +733,63 @@ function buildRoyalThroneAndKeeper() {
     // 5. Голова с текстурированным лицом и русой причёской с боковой прядью и чёлкой
     const headGroup = new THREE.Group();
     headGroup.position.set(0, 0.66, -0.01);
+    // 5. Более изящная голова с текстурированным лицом и единой плавной причёской
+    const headGroup = new THREE.Group();
+    headGroup.position.set(0, 0.66, -0.01);
 
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.20, 32, 24), faceMat);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.195, 32, 24), faceMat);
     head.rotation.y = -Math.PI / 2;
-    head.scale.set(0.96, 1.02, 0.98);
+    head.scale.set(0.88, 1.05, 0.94);
     head.castShadow = true;
     headGroup.add(head);
 
     // Аккуратный носик
-    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.012, 10, 10), skinMat);
-    nose.scale.set(0.88, 0.76, 1.12);
-    nose.position.set(0, -0.035, 0.196);
+    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.010, 10, 10), skinMat);
+    nose.scale.set(0.85, 0.72, 1.05);
+    nose.position.set(0, -0.036, 0.181);
     headGroup.add(nose);
 
-    // Плавный затылок и каре с открытой левой стороной и мягкой косой прядью справа (как на фото)
+    // Цельный плавный объём каре с мягким контуром (без толстых прядей и лент поверх лица)
     const bobPts = [
-        new THREE.Vector2(0.001,  0.220),
-        new THREE.Vector2(0.135,  0.202),
-        new THREE.Vector2(0.212,  0.132),
-        new THREE.Vector2(0.232,  0.022),
-        new THREE.Vector2(0.234, -0.105),
-        new THREE.Vector2(0.218, -0.205),
-        new THREE.Vector2(0.190, -0.240)
+        new THREE.Vector2(0.001,  0.225),
+        new THREE.Vector2(0.125,  0.206),
+        new THREE.Vector2(0.192,  0.132),
+        new THREE.Vector2(0.204,  0.020),
+        new THREE.Vector2(0.198, -0.105),
+        new THREE.Vector2(0.178, -0.205),
+        new THREE.Vector2(0.148, -0.238)
     ];
-    const bobHairGeo = new THREE.LatheGeometry(bobPts, 32, Math.PI * 0.42, Math.PI * 1.16);
+    const bobHairGeo = new THREE.LatheGeometry(bobPts, 32, Math.PI * 0.45, Math.PI * 1.10);
     const bobHair = new THREE.Mesh(bobHairGeo, hairMat);
-    bobHair.position.set(0, 0.0, -0.014);
+    bobHair.scale.set(0.90, 1.0, 0.96);
+    bobHair.position.set(0, 0.005, -0.016);
     bobHair.castShadow = true;
     headGroup.add(bobHair);
 
-    // Верхняя макушка волос
+    // Верхняя макушка волос с лёгким косым пробором
     const hairCrownCap = new THREE.Mesh(
-        new THREE.SphereGeometry(0.212, 28, 20, 0, Math.PI * 2, 0, Math.PI * 0.43),
+        new THREE.SphereGeometry(0.201, 28, 20, 0, Math.PI * 2, 0, Math.PI * 0.44),
         hairMat
     );
-    hairCrownCap.position.set(0, 0.010, -0.008);
+    hairCrownCap.scale.set(0.89, 1.02, 0.95);
+    hairCrownCap.position.set(0, 0.012, -0.008);
+    hairCrownCap.rotation.z = -0.05;
     headGroup.add(hairCrownCap);
 
-    // Мягкая чёлка с лёгким скосом
-    const bangsGeo = new THREE.CylinderGeometry(0.206, 0.214, 0.105, 24, 1, true, -Math.PI * 0.30, Math.PI * 0.62);
+    // Аккуратная мягкая косая чёлка, прилегающая к лбу
+    const bangsPts = [
+        new THREE.Vector2(0.186,  0.165),
+        new THREE.Vector2(0.195,  0.120),
+        new THREE.Vector2(0.192,  0.082),
+        new THREE.Vector2(0.182,  0.068)
+    ];
+    const bangsGeo = new THREE.LatheGeometry(bangsPts, 24, -Math.PI * 0.24, Math.PI * 0.50);
     const bangs = new THREE.Mesh(bangsGeo, hairMat);
-    bangs.position.set(0.012, 0.116, 0.008);
-    bangs.rotation.x = -0.12;
-    bangs.rotation.z = -0.07;
+    bangs.scale.set(0.89, 1.0, 0.95);
+    bangs.position.set(0.008, 0.015, 0.004);
+    bangs.rotation.z = -0.08;
     bangs.castShadow = true;
     headGroup.add(bangs);
-
-    // Выразительная боковая прядь справа у виска и щеки (как на фото)
-    const rightSweepCurve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(0.06,  0.18,  0.145),
-        new THREE.Vector3(0.165, 0.10,  0.155),
-        new THREE.Vector3(0.205, -0.03, 0.115),
-        new THREE.Vector3(0.195, -0.16, 0.065)
-    ]);
-    const rightSweep = new THREE.Mesh(new THREE.TubeGeometry(rightSweepCurve, 14, 0.034, 10, false), hairMat);
-    rightSweep.scale.set(0.75, 1.0, 1.25);
-    rightSweep.castShadow = true;
-    headGroup.add(rightSweep);
 
     // Золотая корона Хозяйки кладбища на макушке
     const crownGroup = new THREE.Group();
@@ -902,6 +936,266 @@ function generateDepartmentCoords(count) {
 }
 
 const deptCoords = generateDepartmentCoords(MAX_SLOTS);
+
+// === ДЕКОРАТИВНЫЕ ДЕРЕВЬЯ И КУСТЫ (РАНДОМНО КАЖДЫЙ МЕСЯЦ) ===
+const natureGroup = new THREE.Group();
+scene.add(natureGroup);
+
+const trunkMat = new THREE.MeshStandardMaterial({ color: 0x4a3525, roughness: 0.92 });
+const crownGreenMat = new THREE.MeshStandardMaterial({ color: 0x4d7c2b, roughness: 0.88 });
+const crownOliveMat = new THREE.MeshStandardMaterial({ color: 0x678f37, roughness: 0.88 });
+const bushGreenMat = new THREE.MeshStandardMaterial({ color: 0x5c8d32, roughness: 0.9 });
+
+function createTreeObject(variantIndex) {
+    const g = new THREE.Group();
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.14, 1.05, 8), trunkMat);
+    trunk.position.y = 0.52;
+    trunk.castShadow = true;
+    trunk.receiveShadow = true;
+    g.add(trunk);
+
+    const mat = variantIndex % 2 === 0 ? crownGreenMat : crownOliveMat;
+    if (variantIndex % 3 === 0) {
+        // Коническая туя / ель
+        const c1 = new THREE.Mesh(new THREE.ConeGeometry(0.68, 1.55, 10), mat);
+        c1.position.y = 1.45;
+        c1.castShadow = true;
+        const c2 = new THREE.Mesh(new THREE.ConeGeometry(0.52, 1.35, 10), mat);
+        c2.position.y = 2.15;
+        c2.castShadow = true;
+        g.add(c1, c2);
+    } else {
+        // Лиственная крона из сглаженных сфер
+        const mainCrown = new THREE.Mesh(new THREE.DodecahedronGeometry(0.85, 1), mat);
+        mainCrown.scale.set(1.05, 0.92, 1.05);
+        mainCrown.position.y = 1.58;
+        mainCrown.castShadow = true;
+        const sideCrown = new THREE.Mesh(new THREE.DodecahedronGeometry(0.56, 1), mat);
+        sideCrown.position.set(0.35, 1.38, 0.2);
+        sideCrown.castShadow = true;
+        g.add(mainCrown, sideCrown);
+    }
+    return g;
+}
+
+function createBushObject() {
+    const g = new THREE.Group();
+    const b1 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.44, 1), bushGreenMat);
+    b1.scale.set(1.15, 0.72, 1.05);
+    b1.position.y = 0.26;
+    b1.castShadow = true;
+    b1.receiveShadow = true;
+
+    const b2 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.31, 1), bushGreenMat);
+    b2.scale.set(1.05, 0.68, 1.0);
+    b2.position.set(0.26, 0.2, 0.14);
+    b2.castShadow = true;
+
+    g.add(b1, b2);
+    return g;
+}
+
+const treePool = [];
+for (let i = 0; i < MAX_TREES; i++) {
+    const mesh = createTreeObject(i);
+    mesh.visible = false;
+    natureGroup.add(mesh);
+    treePool.push(mesh);
+}
+
+const bushPool = [];
+for (let i = 0; i < MAX_BUSHES; i++) {
+    const mesh = createBushObject();
+    mesh.visible = false;
+    natureGroup.add(mesh);
+    bushPool.push(mesh);
+}
+
+// === СТАЙКА ПАРЯЩИХ ПТИЦ В НЕБЕ ===
+const birdsGroup = new THREE.Group();
+scene.add(birdsGroup);
+const wingMat = new THREE.MeshBasicMaterial({ color: 0x1e293b, side: THREE.DoubleSide });
+const wingGeo = new THREE.PlaneGeometry(0.36, 0.12);
+wingGeo.translate(0.18, 0, 0);
+
+const birdPool = [];
+for (let i = 0; i < MAX_BIRDS; i++) {
+    const bird = new THREE.Group();
+    const wingL = new THREE.Mesh(wingGeo, wingMat);
+    const wingR = new THREE.Mesh(wingGeo, wingMat);
+    wingR.scale.x = -1;
+    bird.add(wingL, wingR);
+    bird.visible = false;
+    birdsGroup.add(bird);
+    birdPool.push({
+        bird,
+        wingL,
+        wingR,
+        active: false,
+        radiusX: 9,
+        radiusZ: 7,
+        baseY: 9,
+        speed: 0.25,
+        angleOffset: i * 0.5,
+        flapPhase: i * 0.9
+    });
+}
+
+// === ОБЛАКА НАД ВЛАДЕНИЯМИ ===
+const cloudsGroup = new THREE.Group();
+scene.add(cloudsGroup);
+const cloudTex = createCloudPuffTexture();
+const cloudPool = [];
+for (let i = 0; i < MAX_CLOUDS; i++) {
+    const mat = new THREE.SpriteMaterial({
+        map: cloudTex,
+        color: 0xffffff,
+        transparent: true,
+        opacity: 0.65,
+        depthWrite: false
+    });
+    const sprite = new THREE.Sprite(mat);
+    sprite.visible = false;
+    cloudsGroup.add(sprite);
+    cloudPool.push({
+        sprite,
+        mat,
+        active: false,
+        baseX: 0,
+        baseY: 10,
+        baseZ: 0,
+        driftAmp: 1.2,
+        driftSpeed: 0.2,
+        phase: i * 0.8,
+        baseOpacity: 0.65
+    });
+}
+
+function updateMonthlyNature(sheetLabel, activeSlotCoords, activeSlotCount, normP) {
+    const rand = mulberry32(hashSeed('keeper_month_' + (sheetLabel || 'Ноябрь')));
+
+    const isSafeSpot = (x, z, minObjDist, minCenterDist) => {
+        if (Math.hypot(x, z) < minCenterDist) return false;
+        // Оставляем свободной ковровую дорожку и обзор перед троном
+        if (z > 0.2 && z < 6.2 && Math.abs(x) < 1.8) return false;
+        if (Math.hypot(x, z) > GROUND_RADIUS * 0.9) return false;
+        for (let i = 0; i < activeSlotCount; i++) {
+            const pt = activeSlotCoords[i];
+            if (Math.hypot(x - pt.x, z - pt.z) < minObjDist) return false;
+        }
+        return true;
+    };
+
+    const placedProps = [];
+
+    // 1. Деревья (12..24 шт. в зависимости от месяца)
+    const activeTrees = 12 + Math.floor(rand() * (MAX_TREES - 11));
+    for (let i = 0; i < MAX_TREES; i++) {
+        const tr = treePool[i];
+        if (i < activeTrees) {
+            let chosen = null;
+            for (let attempt = 0; attempt < 90; attempt++) {
+                const ang = rand() * Math.PI * 2;
+                const r = 6.2 + Math.sqrt(rand()) * (GROUND_RADIUS * 0.85 - 6.2);
+                const x = Math.cos(ang) * r;
+                const z = Math.sin(ang) * r;
+                if (!isSafeSpot(x, z, 2.35, 6.0)) continue;
+                if (placedProps.some(p => Math.hypot(x - p.x, z - p.z) < 2.2)) continue;
+                chosen = { x, z };
+                break;
+            }
+            if (chosen) {
+                tr.visible = true;
+                tr.position.set(chosen.x, -0.02, chosen.z);
+                tr.rotation.y = rand() * Math.PI * 2;
+                const sc = 0.78 + rand() * 0.42;
+                tr.scale.set(sc, sc * (0.9 + rand() * 0.22), sc);
+                placedProps.push(chosen);
+            } else {
+                tr.visible = false;
+            }
+        } else {
+            tr.visible = false;
+        }
+    }
+
+    // 2. Кусты (16..34 шт. в зависимости от месяца)
+    const activeBushes = 16 + Math.floor(rand() * (MAX_BUSHES - 15));
+    for (let i = 0; i < MAX_BUSHES; i++) {
+        const bs = bushPool[i];
+        if (i < activeBushes) {
+            let chosen = null;
+            for (let attempt = 0; attempt < 80; attempt++) {
+                const ang = rand() * Math.PI * 2;
+                const r = 4.5 + Math.sqrt(rand()) * (GROUND_RADIUS * 0.88 - 4.5);
+                const x = Math.cos(ang) * r;
+                const z = Math.sin(ang) * r;
+                if (!isSafeSpot(x, z, 1.55, 4.3)) continue;
+                if (placedProps.some(p => Math.hypot(x - p.x, z - p.z) < 1.35)) continue;
+                chosen = { x, z };
+                break;
+            }
+            if (chosen) {
+                bs.visible = true;
+                bs.position.set(chosen.x, -0.02, chosen.z);
+                bs.rotation.y = rand() * Math.PI * 2;
+                const sc = 0.72 + rand() * 0.55;
+                bs.scale.set(sc, sc, sc);
+                placedProps.push(chosen);
+            } else {
+                bs.visible = false;
+            }
+        } else {
+            bs.visible = false;
+        }
+    }
+
+    // 3. Птицы (5..12 шт., активнее появляются при нормальном/высоком выполнении плана)
+    const activeBirds = Math.min(MAX_BIRDS, 4 + Math.floor(rand() * 5) + Math.round(normP * 3));
+    for (let i = 0; i < MAX_BIRDS; i++) {
+        const bp = birdPool[i];
+        if (i < activeBirds) {
+            bp.active = true;
+            bp.bird.visible = true;
+            bp.radiusX = 7.5 + rand() * 9.5;
+            bp.radiusZ = 6.5 + rand() * 8.5;
+            bp.baseY = 8.2 + rand() * 3.8;
+            bp.speed = (0.18 + rand() * 0.16) * (rand() > 0.5 ? 1 : -1);
+            bp.angleOffset = rand() * Math.PI * 2;
+            bp.flapPhase = rand() * Math.PI * 2;
+        } else {
+            bp.active = false;
+            bp.bird.visible = false;
+        }
+    }
+
+    // 4. Облака (8..18 шт. высоко над участком)
+    const activeClouds = 8 + Math.floor(rand() * (MAX_CLOUDS - 7));
+    const cloudTint = new THREE.Color(0x64748b).lerp(new THREE.Color(0xffffff), Math.max(0.35, normP));
+    for (let i = 0; i < MAX_CLOUDS; i++) {
+        const cp = cloudPool[i];
+        if (i < activeClouds) {
+            const ang = rand() * Math.PI * 2;
+            const rad = 5.0 + rand() * 16.5;
+            cp.active = true;
+            cp.sprite.visible = true;
+            cp.baseX = Math.cos(ang) * rad;
+            cp.baseY = 9.5 + rand() * 4.5;
+            cp.baseZ = Math.sin(ang) * rad - 2.0;
+            cp.driftAmp = 0.8 + rand() * 1.4;
+            cp.driftSpeed = 0.18 + rand() * 0.22;
+            cp.phase = rand() * Math.PI * 2;
+            cp.baseOpacity = 0.35 + rand() * 0.35;
+            cp.mat.color.copy(cloudTint);
+            const sx = 7.5 + rand() * 5.5;
+            const sy = 2.8 + rand() * 1.6;
+            cp.sprite.scale.set(sx, sy, 1);
+        } else {
+            cp.active = false;
+            cp.sprite.visible = false;
+        }
+    }
+}
 
 // === ТРАВА ПО ВСЕМУ ОСТРОВУ ===
 const tuftGeo = new THREE.PlaneGeometry(0.65, 0.4);
@@ -1140,6 +1434,8 @@ function applyDepartmentToScene(managersList) {
     document.getElementById('w-sky').textContent = normP < 0.35 ? 'Сумерки' : (normP < 0.85 ? 'Яснеет' : 'Ясный день');
     document.getElementById('w-ghosts').textContent = `${totalUncalled} душ (в сцене: ${ghostCount})`;
     document.getElementById('w-objects').textContent = `${visibleItems} участков`;
+
+    updateMonthlyNature(currentSheetName, deptCoords, visibleItems, normP);
 }
 
 // === ИНТЕРФЕЙС И ЗАГРУЗКА МЕСЯЦЕВ ===
@@ -1283,6 +1579,31 @@ function animate() {
         keeperRig.faceMat.map = targetFaceTex;
         keeperRig.faceMat.needsUpdate = true;
     }
+
+    // Полёт стайки птиц в небе над владениями
+    birdPool.forEach(bp => {
+        if (!bp.active) return;
+        const a = tick * bp.speed * 1.8 + bp.angleOffset;
+        const bx = Math.cos(a) * bp.radiusX;
+        const bz = Math.sin(a) * bp.radiusZ;
+        const by = bp.baseY + Math.sin(a * 2.0 + bp.flapPhase) * 0.45;
+        const dx = -Math.sin(a) * bp.radiusX;
+        const dz = Math.cos(a) * bp.radiusZ;
+        bp.bird.position.set(bx, by, bz);
+        bp.bird.rotation.y = Math.atan2(dx, dz);
+        const flap = Math.sin(tick * 10.0 + bp.flapPhase) * 0.45;
+        bp.wingL.rotation.z = flap;
+        bp.wingR.rotation.z = -flap;
+    });
+
+    // Плавный дрейф облаков высоко над сценой
+    cloudPool.forEach(cp => {
+        if (!cp.active) return;
+        const cx = cp.baseX + Math.sin(tick * cp.driftSpeed + cp.phase) * cp.driftAmp;
+        const cz = cp.baseZ + Math.cos(tick * cp.driftSpeed * 0.7 + cp.phase) * (cp.driftAmp * 0.6);
+        cp.sprite.position.set(cx, cp.baseY, cz);
+        cp.mat.opacity = cp.baseOpacity * (0.88 + Math.sin(tick * 1.3 + cp.phase) * 0.12);
+    });
 
     // Полёт призраков непрозвоненных душ всего отдела в пределах острова
     const maxR = GROUND_RADIUS - 1.4;
