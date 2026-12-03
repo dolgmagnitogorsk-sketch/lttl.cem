@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Хозяйка кладбища — Общий 3D-обзор</title>
+    <link rel="manifest" href="./manifest.webmanifest">
+    <meta name="theme-color" content="#14181d">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="./icons/icon-192.png">
+    <style>
+        * { box-sizing: border-box; }
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #14181d;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            color: #f1f5f9;
+            user-select: none;
+        }
+        canvas { display: block; width: 100%; height: 100%; }
+
+        .hud-panel {
+            position: fixed;
+            z-index: 20;
+            background: rgba(18, 22, 28, 0.86);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 14px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+            padding: 12px 14px;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+        body.hud-hidden .hud-panel {
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(-8px);
+        }
+
+        #top-left-panel {
+            top: 14px;
+            left: 14px;
+            max-width: 520px;
+        }
+        .panel-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .app-title {
+            font-weight: 700;
+            font-size: 14px;
+            color: #fde68a;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .header-btns { display: flex; gap: 6px; }
+
+        #switcher-body {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+            align-items: flex-end;
+        }
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .field-label {
+            font-size: 11px;
+            color: #94a3b8;
+        }
+        select, button {
+            font-family: inherit;
+            font-size: 12.5px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(30, 36, 46, 0.95);
+            color: #f8fafc;
+            padding: 6px 10px;
+            cursor: pointer;
+            outline: none;
+        }
+        select:hover, button:hover {
+            border-color: rgba(251, 191, 36, 0.55);
+        }
+        button:disabled {
+            opacity: 0.45;
+            cursor: default;
+        }
+        .month-row {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .icon-btn {
+            padding: 6px 8px;
+            font-weight: 700;
+        }
+        .keeper-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            border-radius: 8px;
+            background: rgba(180, 83, 9, 0.28);
+            border: 1px solid rgba(251, 191, 36, 0.45);
+            color: #fde68a;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        #actions-panel {
+            top: 14px;
+            right: 14px;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .btn-gold {
+            background: linear-gradient(135deg, #92400e, #b45309);
+            border-color: #f59e0b;
+            color: #fef3c7;
+            font-weight: 600;
+        }
+        .btn-primary {
+            background: rgba(37, 99, 235, 0.35);
+            border-color: rgba(96, 165, 250, 0.55);
+        }
+
+        #cabinet-box {
+            bottom: 14px;
+            left: 14px;
+            width: 340px;
+            max-width: calc(100vw - 28px);
+        }
+        .cab-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .cab-user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .crown-avatar {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #fbbf24, #78350f);
+            border: 2px solid #fde68a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+        .cab-name {
+            font-weight: 700;
+            font-size: 14.5px;
+            color: #fef3c7;
+        }
+        .cab-sub {
+            font-size: 11.5px;
+            color: #cbd5e1;
+            margin-top: 2px;
+        }
+        .badges-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+        .pill {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+        }
+        .pill-ghost {
+            background: rgba(127, 29, 29, 0.45);
+            border-color: rgba(248, 113, 113, 0.45);
+            color: #fecaca;
+        }
+        .pill-gold {
+            background: rgba(146, 64, 14, 0.45);
+            border-color: rgba(251, 191, 36, 0.45);
+            color: #fde68a;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .stat-card {
+            background: rgba(15, 19, 25, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            padding: 7px 9px;
+        }
+        .stat-k {
+            font-size: 10.5px;
+            color: #94a3b8;
+        }
+        .stat-v {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #f8fafc;
+            margin-top: 2px;
+        }
+
+        #weather-box {
+            bottom: 14px;
+            right: 14px;
+            width: 260px;
+        }
+        .weather-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            padding: 3px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .weather-row:last-child { border-bottom: none; }
+        .weather-row span:first-child { color: #94a3b8; }
+        .weather-row span:last-child { font-weight: 600; }
+
+        #restore-ui-btn {
+            position: fixed;
+            top: 14px;
+            right: 14px;
+            z-index: 30;
+            display: none;
+        }
+        body.hud-hidden #restore-ui-btn { display: inline-block; }
+
+        #toast {
+            position: fixed;
+            top: 68px;
+            right: 14px;
+            z-index: 40;
+            background: rgba(15, 23, 42, 0.94);
+            border: 1px solid rgba(251, 191, 36, 0.5);
+            color: #fef3c7;
+            padding: 8px 13px;
+            border-radius: 10px;
+            font-size: 12.5px;
+            display: none;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+        }
+
+        #lock-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: radial-gradient(circle at center, #1e2430 0%, #0d1016 100%);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .lock-card {
+            max-width: 380px;
+            width: 100%;
+            background: rgba(24, 29, 38, 0.95);
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            border-radius: 16px;
+            padding: 22px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+        }
+        .lock-card h2 {
+            margin: 8px 0;
+            font-size: 18px;
+            color: #fde68a;
+        }
+        .lock-card p {
+            margin: 0 0 14px 0;
+            font-size: 13px;
+            line-height: 1.45;
+            color: #cbd5e1;
+        }
+        .lock-input-row {
+            display: flex;
+            gap: 8px;
+        }
+        .lock-input-row input {
+            flex: 1;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: #0f131a;
+            color: #f8fafc;
+            padding: 8px 10px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 768px) {
+            #top-left-panel { max-width: calc(100vw - 28px); }
+            #actions-panel {
+                top: auto;
+                bottom: 14px;
+                right: 14px;
+                left: auto;
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+            }
+            #weather-box { display: none; }
+            #cabinet-box { width: calc(100vw - 28px); bottom: 64px; }
+        }
+    </style>
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+</head>
+<body>
+    <div id="lock-overlay">
+        <div class="lock-card">
+            <div style="font-size: 36px;">👑</div>
+            <h2>Владения Хозяйки кладбища</h2>
+            <p>Для входа в сводный обзор всего отдела перейдите по персональной ссылке с ключом доступа или введите ключ ниже.</p>
+            <div class="lock-input-row">
+                <input id="keeper-key-input" type="password" placeholder="Ключ доступа...">
+                <button id="keeper-key-submit" class="btn-gold">Войти</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="top-left-panel" class="hud-panel">
+        <div class="panel-header-row">
+            <div class="app-title">👑 Владения Хозяйки кладбища</div>
+            <div class="header-btns">
+                <button id="toggle-switcher-btn">Свернуть ▲</button>
+                <button id="hide-all-btn" title="Скрыть интерфейс">👁</button>
+            </div>
+        </div>
+        <div id="switcher-body">
+            <div class="field-group">
+                <span class="field-label">Режим обзора:</span>
+                <div class="keeper-badge">👑 Весь отдел (сводная сцена)</div>
+            </div>
+            <div class="field-group">
+                <span class="field-label">Месяц (вкладка):</span>
+                <div class="month-row">
+                    <button id="prev-month-btn" class="icon-btn">◀</button>
+                    <select id="sheet-select"></select>
+                    <button id="next-month-btn" class="icon-btn">▶</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="actions-panel" class="hud-panel">
+        <button id="focus-throne-btn" class="btn-gold">👑 К трону</button>
+        <button id="reset-cam-btn">🎥 Весь участок</button>
+        <button id="sync-btn" class="btn-primary">🔄 Обновить</button>
+    </div>
+
+    <button id="restore-ui-btn" class="hud-panel">👁 Вернуть меню</button>
+    <div id="toast"></div>
+
+    <div id="cabinet-box" class="hud-panel">
+        <div class="cab-top">
+            <div class="cab-user">
+                <div class="crown-avatar">👑</div>
+                <div>
+                    <div class="cab-name">Хозяйка кладбища</div>
+                    <div class="cab-sub" id="cab-sub-line">Сводка по всем менеджерам отдела</div>
+                </div>
+            </div>
+            <button id="toggle-cabinet-btn">Скрыть ▼</button>
+        </div>
+        <div id="cabinet-body">
+            <div class="badges-row">
+                <span class="pill pill-gold" id="dept-plan-badge">План отдела: 0%</span>
+                <span class="pill pill-ghost" id="dept-ghosts-badge">👻 Н/ПР отдела: 0</span>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-k">Памятники (факт / план)</div>
+                    <div class="stat-v" id="st-dept-mon">0 / 0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-k">Ср. чек по отделу</div>
+                    <div class="stat-v" id="st-dept-avg">—</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-k">Ограды / Благоустр.</div>
+                    <div class="stat-v" id="st-dept-extras">0 / 0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-k">Активных менеджеров</div>
+                    <div class="stat-v" id="st-dept-mgrs">0</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="weather-box" class="hud-panel">
+        <div class="panel-header-row" style="margin-bottom: 6px;">
+            <span style="font-weight: 700; font-size: 12.5px;">Атмосфера владений</span>
+            <button id="toggle-weather-btn" style="padding: 3px 8px; font-size: 11px;">Скрыть ▼</button>
+        </div>
+        <div id="weather-body">
+            <div class="weather-row"><span>Выполнение по отделу:</span><span id="w-pct">0%</span></div>
+            <div class="weather-row"><span>Небо и свет:</span><span id="w-sky">Рассвет</span></div>
+            <div class="weather-row"><span>Непрозвоненные души:</span><span id="w-ghosts">0</span></div>
+            <div class="weather-row"><span>Всего сооружений:</span><span id="w-objects">0</span></div>
+        </div>
+    </div>
+
+    <script type="module" src="./keeper.js"></script>
+</body>
+</html>
