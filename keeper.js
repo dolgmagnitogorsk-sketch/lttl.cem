@@ -730,9 +730,6 @@ function buildRoyalThroneAndKeeper() {
     });
     girl.add(leftLegPivot, rightLegPivot);
 
-    // 5. Голова с текстурированным лицом и русой причёской с боковой прядью и чёлкой
-    const headGroup = new THREE.Group();
-    headGroup.position.set(0, 0.66, -0.01);
     // 5. Более изящная голова с текстурированным лицом и единой плавной причёской
     const headGroup = new THREE.Group();
     headGroup.position.set(0, 0.66, -0.01);
