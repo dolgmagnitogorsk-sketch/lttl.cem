@@ -13,25 +13,37 @@ const MAX_BUSHES = 36;
 const MAX_BIRDS = 12;
 const MAX_CLOUDS = 18;
 
-const SEED_MANAGERS = [
-    { id: 'Абрамова Юлия', name: 'Абрамова Юлия', monumentsFact: 7, monumentsPlan: 7, avgCheckStone: 69473, fencesFact: 0, impFact: 0, rankPlace: 8, uncalledCount: 1 },
-    { id: 'Алевская Наталья', name: 'Алевская Наталья', monumentsFact: 2, monumentsPlan: 7, avgCheckStone: 240772, fencesFact: 1, impFact: 0, rankPlace: 5, uncalledCount: 2 },
-    { id: 'Воробьева Дарья', name: 'Воробьева Дарья', monumentsFact: 3, monumentsPlan: 7, avgCheckStone: 116390, fencesFact: 1, impFact: 0, rankPlace: 6, uncalledCount: 0 },
-    { id: 'Златомрезова Ирина', name: 'Златомрезова Ирина', monumentsFact: 2, monumentsPlan: 7, avgCheckStone: 42350, fencesFact: 1, impFact: 0, rankPlace: 13, uncalledCount: 3 },
-    { id: 'Зотова Вера', name: 'Зотова Вера', monumentsFact: 3, monumentsPlan: 7, avgCheckStone: 89051, fencesFact: 3, impFact: 3, rankPlace: 11, uncalledCount: 1 },
-    { id: 'Кадошникова Полина', name: 'Кадошникова Полина', monumentsFact: 7, monumentsPlan: 7, avgCheckStone: 69560, fencesFact: 2, impFact: 2, rankPlace: 2, uncalledCount: 0 },
-    { id: 'Кащенко Анастасия', name: 'Кащенко Анастасия', monumentsFact: 4, monumentsPlan: 7, avgCheckStone: 116335, fencesFact: 0, impFact: 1, rankPlace: 9, uncalledCount: 2 },
-    { id: 'Корябина Надежда', name: 'Корябина Надежда', monumentsFact: 0, monumentsPlan: 7, avgCheckStone: 0, fencesFact: 0, impFact: 1, rankPlace: 14, uncalledCount: 4 },
-    { id: 'Микаилова Елена', name: 'Микаилова Елена', monumentsFact: 7, monumentsPlan: 7, avgCheckStone: 43131, fencesFact: 0, impFact: 2, rankPlace: 7, uncalledCount: 2 },
-    { id: 'Неклюдова Людмила', name: 'Неклюдова Людмила', monumentsFact: 7, monumentsPlan: 7, avgCheckStone: 62260, fencesFact: 1, impFact: 6, rankPlace: 3, uncalledCount: 0 },
-    { id: 'Носкова Анжелика', name: 'Носкова Анжелика', monumentsFact: 3, monumentsPlan: 7, avgCheckStone: 56453, fencesFact: 0, impFact: 0, rankPlace: 12, uncalledCount: 1 },
-    { id: 'Сафронова Елизавета', name: 'Сафронова Елизавета', monumentsFact: 0, monumentsPlan: 7, avgCheckStone: 0, fencesFact: 0, impFact: 1, rankPlace: 17, uncalledCount: 3 },
-    { id: 'Травкина Анна', name: 'Травкина Анна', monumentsFact: 3, monumentsPlan: 7, avgCheckStone: 58140, fencesFact: 0, impFact: 2, rankPlace: 10, uncalledCount: 1 },
-    { id: 'Черняева Владлена', name: 'Черняева Владлена', monumentsFact: 0, monumentsPlan: 7, avgCheckStone: 0, fencesFact: 0, impFact: 0, rankPlace: 16, uncalledCount: 2 },
-    { id: 'Черняева Мария', name: 'Черняева Мария', monumentsFact: 9, monumentsPlan: 7, avgCheckStone: 86963, fencesFact: 3, impFact: 2, rankPlace: 1, uncalledCount: 0 },
-    { id: 'Чеснокова Ирина', name: 'Чеснокова Ирина', monumentsFact: 0, monumentsPlan: 7, avgCheckStone: 0, fencesFact: 0, impFact: 1, rankPlace: 15, uncalledCount: 2 },
-    { id: 'Юскина Алсу', name: 'Юскина Алсу', monumentsFact: 4, monumentsPlan: 7, avgCheckStone: 166102, fencesFact: 1, impFact: 4, rankPlace: 4, uncalledCount: 1 }
+const SEED_ROWS = [
+    ['Абрамова Юлия', 7, 7, 69473, 0, 0, 8, 1],
+    ['Алевская Наталья', 2, 7, 240772, 1, 0, 5, 2],
+    ['Воробьева Дарья', 3, 7, 116390, 1, 0, 6, 0],
+    ['Златомрезова Ирина', 2, 7, 42350, 1, 0, 13, 3],
+    ['Зотова Вера', 3, 7, 89051, 3, 3, 11, 1],
+    ['Кадошникова Полина', 7, 7, 69560, 2, 2, 2, 0],
+    ['Кащенко Анастасия', 4, 7, 116335, 0, 1, 9, 2],
+    ['Корябина Надежда', 0, 7, 0, 0, 1, 14, 4],
+    ['Микаилова Елена', 7, 7, 43131, 0, 2, 7, 2],
+    ['Неклюдова Людмила', 7, 7, 62260, 1, 6, 3, 0],
+    ['Носкова Анжелика', 3, 7, 56453, 0, 0, 12, 1],
+    ['Сафронова Елизавета', 0, 7, 0, 0, 1, 17, 3],
+    ['Травкина Анна', 3, 7, 58140, 0, 2, 10, 1],
+    ['Черняева Владлена', 0, 7, 0, 0, 0, 16, 2],
+    ['Черняева Мария', 9, 7, 86963, 3, 2, 1, 0],
+    ['Чеснокова Ирина', 0, 7, 0, 0, 1, 15, 2],
+    ['Юскина Алсу', 4, 7, 166102, 1, 4, 4, 1]
 ];
+
+const SEED_MANAGERS = SEED_ROWS.map((r) => ({
+    id: r[0],
+    name: r[0],
+    monumentsFact: r[1],
+    monumentsPlan: r[2],
+    avgCheckStone: r[3],
+    fencesFact: r[4],
+    impFact: r[5],
+    rankPlace: r[6],
+    uncalledCount: r[7]
+}));
 
 // === ПРОВЕРКА ДОСТУПА ХОЗЯЙКИ ===
 function checkKeeperAccess() {
@@ -66,22 +78,22 @@ if (!checkKeeperAccess()) {
 }
 
 function hashSeed(str) {
-    let h = 2166136261 >>> 0;
+    let h = 2166136261;
     for (let i = 0; i < str.length; i++) {
         h ^= str.charCodeAt(i);
         h = Math.imul(h, 16777619);
     }
-    return h >>> 0;
+    return Math.abs(h);
 }
 
 function mulberry32(seed) {
-    let a = seed >>> 0;
-    return function() {
-        a |= 0;
+    let a = seed | 0;
+    return function () {
         a = (a + 0x6D2B79F5) | 0;
-        let t = Math.imul(a ^ (a >>> 15), 1 | a);
-        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        let t = Math.imul(a ^ (a >> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >> 7), 61 | t)) ^ t;
+        const val = (t ^ (t >> 14)) >>> 0;
+        return val / 4294967296;
     };
 }
 
@@ -180,11 +192,68 @@ function createGrassTuftCardTexture(withFlowers = false) {
         ctx.quadraticCurveTo(ctrlX, ctrlY, tipX, tipY);
         ctx.stroke();
 
-        if (withFlowers && i % 5 === 2) {
-            ctx.fillStyle = rand() > 0.45 ? '#fffdf0' : '#ffd54f';
+        if (withFlowers) {
+            if (i % 5 === 2) {
+                ctx.fillStyle = rand() > 0.45 ? '#fffdf0' : '#ffd54f';
+                ctx.beginPath();
+                ctx.arc(tipX, tipY, 3.0, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+}
+
+function createFoliageClusterTexture(mode = 'leaf') {
+    const size = 128;
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, size, size);
+    const rand = mulberry32(mode === 'pine' ? 881122 : (mode === 'bush' ? 445566 : 223344));
+    const cx = size / 2;
+    const cy = size / 2;
+
+    if (mode === 'pine') {
+        const colors = ['#1e3f20', '#275229', '#316333', '#3c753d'];
+        for (let i = 0; i < 65; i++) {
+            const ang = rand() * Math.PI * 2;
+            const dist = rand() * 34;
+            const bx = cx + Math.cos(ang) * dist;
+            const by = cy + Math.sin(ang) * dist;
+            const len = 10 + rand() * 14;
+            const nAng = ang + (rand() - 0.5) * 0.7;
+            ctx.strokeStyle = colors[Math.floor(rand() * colors.length)];
+            ctx.lineWidth = 2.2;
+            ctx.lineCap = 'round';
             ctx.beginPath();
-            ctx.arc(tipX, tipY, 3.0, 0, Math.PI * 2);
+            ctx.moveTo(bx, by);
+            ctx.lineTo(bx + Math.cos(nAng) * len, by + Math.sin(nAng) * len);
+            ctx.stroke();
+        }
+    } else {
+        const colors = mode === 'bush'
+            ? ['#2f5e1e', '#3e7828', '#529435', '#68ab44', '#264d18']
+            : ['#2b541b', '#3b6e25', '#4d8731', '#609e3d', '#224215'];
+        for (let i = 0; i < 42; i++) {
+            const ang = rand() * Math.PI * 2;
+            const dist = Math.sqrt(rand()) * 36;
+            const lx = cx + Math.cos(ang) * dist;
+            const ly = cy + Math.sin(ang) * dist;
+            const rot = rand() * Math.PI * 2;
+            const rx = 6 + rand() * 5;
+            const ry = 3.5 + rand() * 3;
+            ctx.save();
+            ctx.translate(lx, ly);
+            ctx.rotate(rot);
+            ctx.fillStyle = colors[Math.floor(rand() * colors.length)];
+            ctx.beginPath();
+            ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
             ctx.fill();
+            ctx.restore();
         }
     }
     const tex = new THREE.CanvasTexture(c);
@@ -879,19 +948,25 @@ for (let i = 0; i < MAX_SLOTS; i++) {
     slotPool.push(buildSlotObject());
 }
 
+function isCarpetZone(x, z) {
+    if (z <= 0.35) return false;
+    if (z >= 4.9) return false;
+    return Math.abs(x) < 1.25;
+}
+
 function generateDepartmentCoords(count) {
     const rand = mulberry32(20261203);
     const pts = [];
     const maxR = GROUND_RADIUS * 0.86;
     for (let i = 0; i < count; i++) {
         let best = { x: 6, z: 0 };
-        for (let attempt = 0; attempt < 110; attempt++) {
+        for (let tr = 0; tr < 110; tr++) {
             const ang = rand() * Math.PI * 2;
             const r = 4.9 + Math.sqrt(rand()) * (maxR - 4.9);
             const x = Math.cos(ang) * r;
             const z = Math.sin(ang) * r;
 
-            if (z > 0.5 && z < 5.0 && Math.abs(x) < 1.35) continue;
+            if (isCarpetZone(x, z)) continue;
 
             let ok = true;
             for (let j = 0; j < pts.length; j++) {
@@ -910,59 +985,96 @@ function generateDepartmentCoords(count) {
 
 const deptCoords = generateDepartmentCoords(MAX_SLOTS);
 
-// === ДЕКОРАТИВНЫЕ ДЕРЕВЬЯ И КУСТЫ (РАНДОМНО КАЖДЫЙ МЕСЯЦ) ===
+// === ДЕКОРАТИВНЫЕ ДЕРЕВЬЯ И КУСТЫ (КАК В ОСНОВНОМ ПРИЛОЖЕНИИ) ===
 const natureGroup = new THREE.Group();
 scene.add(natureGroup);
 
-const trunkMat = new THREE.MeshStandardMaterial({ color: 0x4a3525, roughness: 0.92 });
-const crownGreenMat = new THREE.MeshStandardMaterial({ color: 0x4d7c2b, roughness: 0.88 });
-const crownOliveMat = new THREE.MeshStandardMaterial({ color: 0x678f37, roughness: 0.88 });
-const bushGreenMat = new THREE.MeshStandardMaterial({ color: 0x5c8d32, roughness: 0.9 });
+const trunkMat = new THREE.MeshStandardMaterial({ color: 0x4e3624, roughness: 0.92 });
+const leafClusterMat = new THREE.MeshStandardMaterial({
+    map: createFoliageClusterTexture('leaf'),
+    alphaTest: 0.38,
+    side: THREE.DoubleSide,
+    roughness: 0.85
+});
+const pineClusterMat = new THREE.MeshStandardMaterial({
+    map: createFoliageClusterTexture('pine'),
+    alphaTest: 0.38,
+    side: THREE.DoubleSide,
+    roughness: 0.88
+});
+const bushClusterMat = new THREE.MeshStandardMaterial({
+    map: createFoliageClusterTexture('bush'),
+    alphaTest: 0.38,
+    side: THREE.DoubleSide,
+    roughness: 0.88
+});
+const cardGeo = new THREE.PlaneGeometry(0.95, 0.95);
+
+function addFoliagePuff(parent, x, y, z, scale, mat, rand) {
+    const puff = new THREE.Group();
+    puff.position.set(x, y, z);
+    puff.scale.setScalar(scale);
+    for (let i = 0; i < 3; i++) {
+        const pl = new THREE.Mesh(cardGeo, mat);
+        pl.rotation.set((rand() - 0.5) * 0.9, (i * Math.PI) / 3 + rand() * 0.4, (rand() - 0.5) * 0.7);
+        pl.castShadow = true;
+        puff.add(pl);
+    }
+    parent.add(puff);
+}
 
 function createTreeObject(variantIndex) {
     const g = new THREE.Group();
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.14, 1.05, 8), trunkMat);
-    trunk.position.y = 0.52;
-    trunk.castShadow = true;
-    trunk.receiveShadow = true;
-    g.add(trunk);
+    const rand = mulberry32(314159 + variantIndex * 97);
 
-    const mat = variantIndex % 2 === 0 ? crownGreenMat : crownOliveMat;
     if (variantIndex % 3 === 0) {
-        const c1 = new THREE.Mesh(new THREE.ConeGeometry(0.68, 1.55, 10), mat);
-        c1.position.y = 1.45;
-        c1.castShadow = true;
-        const c2 = new THREE.Mesh(new THREE.ConeGeometry(0.52, 1.35, 10), mat);
-        c2.position.y = 2.15;
-        c2.castShadow = true;
-        g.add(c1, c2);
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.13, 2.3, 8), trunkMat);
+        trunk.position.y = 1.15;
+        trunk.castShadow = true;
+        g.add(trunk);
+
+        const tiers = [
+            { y: 0.95, r: 0.52, sc: 1.05, cnt: 6 },
+            { y: 1.45, r: 0.38, sc: 0.9, cnt: 5 },
+            { y: 1.92, r: 0.24, sc: 0.75, cnt: 4 },
+            { y: 2.32, r: 0.06, sc: 0.62, cnt: 2 }
+        ];
+        tiers.forEach(t => {
+            for (let k = 0; k < t.cnt; k++) {
+                const ang = (k / t.cnt) * Math.PI * 2 + rand() * 0.4;
+                addFoliagePuff(g, Math.cos(ang) * t.r, t.y, Math.sin(ang) * t.r, t.sc, pineClusterMat, rand);
+            }
+        });
     } else {
-        const mainCrown = new THREE.Mesh(new THREE.DodecahedronGeometry(0.85, 1), mat);
-        mainCrown.scale.set(1.05, 0.92, 1.05);
-        mainCrown.position.y = 1.58;
-        mainCrown.castShadow = true;
-        const sideCrown = new THREE.Mesh(new THREE.DodecahedronGeometry(0.56, 1), mat);
-        sideCrown.position.set(0.35, 1.38, 0.2);
-        sideCrown.castShadow = true;
-        g.add(mainCrown, sideCrown);
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.14, 1.35, 8), trunkMat);
+        trunk.position.y = 0.67;
+        trunk.castShadow = true;
+        trunk.receiveShadow = true;
+        g.add(trunk);
+
+        const branchAngles = [0.2, 2.3, 4.4];
+        branchAngles.forEach((bAng, idx) => {
+            const br = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.055, 0.72, 6), trunkMat);
+            br.position.set(Math.cos(bAng) * 0.22, 1.35 + idx * 0.08, Math.sin(bAng) * 0.22);
+            br.rotation.z = -Math.cos(bAng) * 0.52;
+            br.rotation.x = Math.sin(bAng) * 0.52;
+            br.castShadow = true;
+            g.add(br);
+
+            addFoliagePuff(g, Math.cos(bAng) * 0.48, 1.72 + idx * 0.1, Math.sin(bAng) * 0.48, 1.08, leafClusterMat, rand);
+        });
+        addFoliagePuff(g, 0, 2.08, 0, 1.18, leafClusterMat, rand);
+        addFoliagePuff(g, 0.15, 1.85, -0.18, 0.95, leafClusterMat, rand);
     }
     return g;
 }
 
-function createBushObject() {
+function createBushObject(variantIndex = 0) {
     const g = new THREE.Group();
-    const b1 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.44, 1), bushGreenMat);
-    b1.scale.set(1.15, 0.72, 1.05);
-    b1.position.y = 0.26;
-    b1.castShadow = true;
-    b1.receiveShadow = true;
-
-    const b2 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.31, 1), bushGreenMat);
-    b2.scale.set(1.05, 0.68, 1.0);
-    b2.position.set(0.26, 0.2, 0.14);
-    b2.castShadow = true;
-
-    g.add(b1, b2);
+    const rand = mulberry32(771133 + variantIndex * 53);
+    addFoliagePuff(g, 0, 0.34, 0, 0.85, bushClusterMat, rand);
+    addFoliagePuff(g, 0.28, 0.26, 0.16, 0.68, bushClusterMat, rand);
+    addFoliagePuff(g, -0.24, 0.25, -0.14, 0.65, bushClusterMat, rand);
     return g;
 }
 
@@ -976,7 +1088,7 @@ for (let i = 0; i < MAX_TREES; i++) {
 
 const bushPool = [];
 for (let i = 0; i < MAX_BUSHES; i++) {
-    const mesh = createBushObject();
+    const mesh = createBushObject(i);
     mesh.visible = false;
     natureGroup.add(mesh);
     bushPool.push(mesh);
@@ -1047,7 +1159,7 @@ function updateMonthlyNature(sheetLabel, activeSlotCoords, activeSlotCount, norm
 
     const isSafeSpot = (x, z, minObjDist, minCenterDist) => {
         if (Math.hypot(x, z) < minCenterDist) return false;
-        if (z > 0.2 && z < 6.2 && Math.abs(x) < 1.8) return false;
+        if (isCarpetZone(x, z)) return false;
         if (Math.hypot(x, z) > GROUND_RADIUS * 0.9) return false;
         for (let i = 0; i < activeSlotCount; i++) {
             const pt = activeSlotCoords[i];
@@ -1063,7 +1175,7 @@ function updateMonthlyNature(sheetLabel, activeSlotCoords, activeSlotCount, norm
         const tr = treePool[i];
         if (i < activeTrees) {
             let chosen = null;
-            for (let attempt = 0; attempt < 90; attempt++) {
+            for (let trIdx = 0; trIdx < 90; trIdx++) {
                 const ang = rand() * Math.PI * 2;
                 const r = 6.2 + Math.sqrt(rand()) * (GROUND_RADIUS * 0.85 - 6.2);
                 const x = Math.cos(ang) * r;
@@ -1093,7 +1205,7 @@ function updateMonthlyNature(sheetLabel, activeSlotCoords, activeSlotCount, norm
         const bs = bushPool[i];
         if (i < activeBushes) {
             let chosen = null;
-            for (let attempt = 0; attempt < 80; attempt++) {
+            for (let trIdx = 0; trIdx < 80; trIdx++) {
                 const ang = rand() * Math.PI * 2;
                 const r = 4.5 + Math.sqrt(rand()) * (GROUND_RADIUS * 0.88 - 4.5);
                 const x = Math.cos(ang) * r;
@@ -1164,47 +1276,52 @@ function updateMonthlyNature(sheetLabel, activeSlotCoords, activeSlotCount, norm
 }
 
 // === ТРАВА ПО ВСЕМУ ОСТРОВУ ===
-const tuftGeo = new THREE.PlaneGeometry(0.65, 0.4);
-tuftGeo.translate(0, 0.18, 0);
+const tuftGeo = new THREE.PlaneGeometry(0.76, 0.48);
+tuftGeo.translate(0, 0.22, 0);
+const tuftTex = createGrassTuftCardTexture(true);
 const tuftMat = new THREE.MeshStandardMaterial({
-    map: createGrassTuftCardTexture(true),
+    map: tuftTex,
     alphaTest: 0.35,
     side: THREE.DoubleSide,
     roughness: 0.9
 });
-const grassCount = 750;
-const grassA = new THREE.InstancedMesh(tuftGeo, tuftMat, grassCount);
-const grassB = new THREE.InstancedMesh(tuftGeo, tuftMat, grassCount);
-{
+const grassCount = 2400;
+const grassMeshA = new THREE.InstancedMesh(tuftGeo, tuftMat, grassCount);
+const grassMeshB = new THREE.InstancedMesh(tuftGeo, tuftMat, grassCount);
+
+function initIslandGrass() {
     const rand = mulberry32(551199);
     const dummy = new THREE.Object3D();
     let placed = 0;
-    for (let attempt = 0; attempt < 2600 && placed < grassCount; attempt++) {
+    for (let idx = 0; idx < 7200; idx++) {
+        if (placed >= grassCount) break;
         const ang = rand() * Math.PI * 2;
-        const r = 3.2 + Math.sqrt(rand()) * (GROUND_RADIUS * 0.9 - 3.2);
+        const r = 3.0 + Math.sqrt(rand()) * (GROUND_RADIUS * 0.92 - 3.0);
         const x = Math.cos(ang) * r;
         const z = Math.sin(ang) * r;
-        if (z > 0.4 && z < 4.7 && Math.abs(x) < 0.85) continue;
+        if (isCarpetZone(x, z)) continue;
 
         const rotY = rand() * Math.PI * 2;
-        const sc = 0.65 + rand() * 0.75;
+        const sc = 0.72 + rand() * 0.82;
         dummy.position.set(x, -0.04, z);
         dummy.rotation.set(0, rotY, 0);
         dummy.scale.set(sc, sc, sc);
         dummy.updateMatrix();
-        grassA.setMatrixAt(placed, dummy.matrix);
+        grassMeshA.setMatrixAt(placed, dummy.matrix);
 
         dummy.rotation.set(0, rotY + Math.PI / 2, 0);
         dummy.updateMatrix();
-        grassB.setMatrixAt(placed, dummy.matrix);
+        grassMeshB.setMatrixAt(placed, dummy.matrix);
         placed++;
     }
-    grassA.count = placed;
-    grassB.count = placed;
-    grassA.instanceMatrix.needsUpdate = true;
-    grassB.instanceMatrix.needsUpdate = true;
-    scene.add(grassA, grassB);
+    grassMeshA.count = placed;
+    grassMeshB.count = placed;
+    grassMeshA.instanceMatrix.needsUpdate = true;
+    grassMeshB.instanceMatrix.needsUpdate = true;
+    scene.add(grassMeshA);
+    scene.add(grassMeshB);
 }
+initIslandGrass();
 
 // === МРАЧНЫЕ ПРИЗРАКИ НЕПРОЗВОНЕННЫХ ДУШ ВСЕГО ОТДЕЛА ===
 const ghostsGroup = new THREE.Group();
@@ -1407,7 +1524,9 @@ function showToast(msg) {
     toastEl.textContent = msg;
     toastEl.style.display = 'block';
     clearTimeout(toastEl._t);
-    toastEl._t = setTimeout(() => { toastEl.style.display = 'none'; }, 3000);
+    toastEl._t = setTimeout(() => {
+        toastEl.style.display = 'none';
+    }, 3000);
 }
 
 const sheetSelect = document.getElementById('sheet-select');
@@ -1421,7 +1540,9 @@ function sortSheets(list) {
     return [...list].sort((a, b) => {
         const ia = MONTH_ORDER.findIndex(m => a.toLowerCase().startsWith(m.toLowerCase()));
         const ib = MONTH_ORDER.findIndex(m => b.toLowerCase().startsWith(m.toLowerCase()));
-        if (ia !== -1 && ib !== -1) return ia - ib;
+        if (ia !== -1) {
+            if (ib !== -1) return ia - ib;
+        }
         return a.localeCompare(b, 'ru');
     });
 }
@@ -1437,7 +1558,9 @@ function syncSheetsUI(sheetsList, active) {
         opt.textContent = s;
         sheetSelect.appendChild(opt);
     });
-    if (active && availableSheets.includes(active)) sheetSelect.value = active;
+    if (active) {
+        if (availableSheets.includes(active)) sheetSelect.value = active;
+    }
     const idx = availableSheets.indexOf(sheetSelect.value);
     prevMonthBtn.disabled = idx <= 0;
     nextMonthBtn.disabled = idx === -1 || idx >= availableSheets.length - 1;
@@ -1451,11 +1574,13 @@ async function loadDepartmentData(notify = true) {
         const r = await fetch(url, { method: 'GET', cache: 'no-store' });
         if (!r.ok) throw new Error('HTTP ' + r.status);
         const res = await r.json();
-        if (res && res.ok && Array.isArray(res.managers) && res.managers.length) {
-            if (res.sheet) currentSheetName = res.sheet;
-            syncSheetsUI(res.sheets, currentSheetName);
-            applyDepartmentToScene(res.managers);
-            if (notify) showToast('Обновлены владения за месяц: ' + currentSheetName);
+        if (res && res.ok) {
+            if (Array.isArray(res.managers) && res.managers.length) {
+                if (res.sheet) currentSheetName = res.sheet;
+                syncSheetsUI(res.sheets, currentSheetName);
+                applyDepartmentToScene(res.managers);
+                if (notify) showToast('Обновлены владения за месяц: ' + currentSheetName);
+            }
         }
     } catch (e) {
         if (notify) showToast('Показаны кэшированные данные отдела');
@@ -1478,9 +1603,11 @@ prevMonthBtn.addEventListener('click', () => {
 });
 nextMonthBtn.addEventListener('click', () => {
     const idx = availableSheets.indexOf(currentSheetName);
-    if (idx !== -1 && idx < availableSheets.length - 1) {
-        sheetSelect.value = availableSheets[idx + 1];
-        sheetSelect.dispatchEvent(new Event('change'));
+    if (idx !== -1) {
+        if (idx < availableSheets.length - 1) {
+            sheetSelect.value = availableSheets[idx + 1];
+            sheetSelect.dispatchEvent(new Event('change'));
+        }
     }
 });
 
@@ -1572,9 +1699,11 @@ function animate() {
         let gx = gp.baseX + Math.cos(t) * gp.orbitR;
         let gz = gp.baseZ + Math.sin(t) * gp.orbitR;
         const dist = Math.hypot(gx, gz);
-        if (dist > maxR && dist > 0.0001) {
-            gx *= maxR / dist;
-            gz *= maxR / dist;
+        if (dist > maxR) {
+            if (dist > 0.0001) {
+                gx *= maxR / dist;
+                gz *= maxR / dist;
+            }
         }
         const gy = Math.max(0.9, gp.baseY + Math.sin(tick * 2.0 + gp.phase) * gp.bobAmp);
         gp.mesh.position.set(gx, gy, gz);
