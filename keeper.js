@@ -3,7 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz6qz3lzq61SHy7TmMYMdHf5NsSM-Kg3dCiaLy_H6ZkXrsCQCMrxGDWdNMXSU5DxzI0RQ/exec';
 const STORAGE_KEY = 'mmk_keeper_session_v1';
-const KEEPER_TOKEN = '7c91e4a2'; // Персональный ключ доступа Хозяйки кладбища (?k=7c91e4a2)
+const KEEPER_TOKEN = '7c91e4a2'; // Ключ доступа Хозяйки (?k=7c91e4a2)
 
 const GROUND_RADIUS = 23.5;
 const MAX_SLOTS = 240;
@@ -60,7 +60,9 @@ if (!checkKeeperAccess()) {
         }
     };
     btn.addEventListener('click', tryUnlock);
-    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') tryUnlock(); });
+    inp.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') tryUnlock();
+    });
 }
 
 function hashSeed(str) {
@@ -75,10 +77,11 @@ function hashSeed(str) {
 function mulberry32(seed) {
     let a = seed >>> 0;
     return function() {
-        a |= 0; a = a + 0x6D2B79F5 | 0;
-        let t = Math.imul(a ^ a >>> 15, 1 | a);
-        t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
-        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+        a |= 0;
+        a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
 }
 
@@ -86,7 +89,8 @@ function mulberry32(seed) {
 function createGroundEdgeFadeTexture() {
     const size = 512;
     const c = document.createElement('canvas');
-    c.width = size; c.height = size;
+    c.width = size;
+    c.height = size;
     const ctx = c.getContext('2d');
     const half = size / 2;
     const grad = ctx.createRadialGradient(half, half, half * 0.55, half, half, half);
@@ -102,7 +106,8 @@ function createGroundEdgeFadeTexture() {
 function createNaturalGroundTexture() {
     const size = 512;
     const c = document.createElement('canvas');
-    c.width = size; c.height = size;
+    c.width = size;
+    c.height = size;
     const ctx = c.getContext('2d');
     const rand = mulberry32(424242);
 
@@ -122,12 +127,12 @@ function createNaturalGroundTexture() {
         ctx.fill();
     }
 
+    const palette = ['#3d5e1d', '#4f7826', '#649131', '#7aa63c', '#314a17'];
     for (let i = 0; i < 8500; i++) {
         const x = rand() * size;
         const y = rand() * size;
         const len = 3 + rand() * 7;
         const ang = (rand() - 0.5) * 1.15;
-        const palette = ['#3d5e1d', '#4f7826', '#649131', '#7aa63c', '#314a17'];
         ctx.strokeStyle = palette[Math.floor(rand() * palette.length)];
         ctx.lineWidth = 0.8 + rand() * 0.9;
         ctx.beginPath();
@@ -147,7 +152,8 @@ function createNaturalGroundTexture() {
 function createGrassTuftCardTexture(withFlowers = false) {
     const size = 128;
     const c = document.createElement('canvas');
-    c.width = size; c.height = size;
+    c.width = size;
+    c.height = size;
     const ctx = c.getContext('2d');
     ctx.clearRect(0, 0, size, size);
     const rand = mulberry32(withFlowers ? 70707 : 60606);
@@ -186,11 +192,12 @@ function createGrassTuftCardTexture(withFlowers = false) {
     return tex;
 }
 
-// Текстура шелковистых русых волос с тонкими прядями и естественным переливом
+// Текстура шелковистых русых волос с тонкими прядями
 function createHairStrandTexture() {
     const size = 256;
     const c = document.createElement('canvas');
-    c.width = size; c.height = size;
+    c.width = size;
+    c.height = size;
     const ctx = c.getContext('2d');
     const rand = mulberry32(918273);
 
@@ -223,7 +230,7 @@ function createHairStrandTexture() {
     return tex;
 }
 
-// Аккуратная текстура лица по фото: крупные серые глаза, аккуратные брови и лёгкая полуулыбка
+// Аккуратная текстура лица: крупные серые глаза, аккуратные брови и лёгкая полуулыбка
 function createKeeperFaceTexture(isBlinking = false) {
     const w = 512;
     const h = 256;
@@ -232,7 +239,6 @@ function createKeeperFaceTexture(isBlinking = false) {
     c.height = h;
     const ctx = c.getContext('2d');
 
-    // Ровный тёплый тон кожи
     ctx.fillStyle = '#f2d4c4';
     ctx.fillRect(0, 0, w, h);
 
@@ -240,7 +246,6 @@ function createKeeperFaceTexture(isBlinking = false) {
     const eyeY = h * 0.53;
     const eyeOffX = 27;
 
-    // Лёгкий естественный румянец
     [-1, 1].forEach(side => {
         const bx = cx + side * 40;
         const by = eyeY + 18;
@@ -253,7 +258,6 @@ function createKeeperFaceTexture(isBlinking = false) {
         ctx.fill();
     });
 
-    // Увеличенные выразительные серые глаза и аккуратные русые брови
     [-1, 1].forEach(side => {
         const ex = cx + side * eyeOffX;
 
@@ -309,7 +313,6 @@ function createKeeperFaceTexture(isBlinking = false) {
         }
     });
 
-    // Спокойная тёплая полуулыбка
     ctx.strokeStyle = '#b96b6b';
     ctx.lineWidth = 2.3;
     ctx.lineCap = 'round';
@@ -323,11 +326,11 @@ function createKeeperFaceTexture(isBlinking = false) {
     return tex;
 }
 
-// Мягкая текстура облака для объёмных облачных гряд
 function createCloudPuffTexture() {
     const size = 256;
     const c = document.createElement('canvas');
-    c.width = size; c.height = size;
+    c.width = size;
+    c.height = size;
     const ctx = c.getContext('2d');
     ctx.clearRect(0, 0, size, size);
     const half = size / 2;
@@ -400,12 +403,10 @@ sunLight.shadow.camera.top = dCam;
 sunLight.shadow.camera.bottom = -dCam;
 scene.add(sunLight);
 
-// Тёплый подсвет у трона Хозяйки
 const throneGlowLight = new THREE.PointLight(0xffb74d, 1.35, 9.5);
 throneGlowLight.position.set(0, 2.8, 1.4);
 scene.add(throneGlowLight);
 
-// Градиентное небо
 const skyGradientUniforms = {
     topColor: { value: new THREE.Color(0x4a6b94) },
     horizonColor: { value: new THREE.Color(0x7ca3cc) },
@@ -444,7 +445,6 @@ const skyDome = new THREE.Mesh(
 scene.add(skyDome);
 scene.fog = new THREE.Fog(0x7ca3cc, 38, 105);
 
-// Остров
 const groundMat = new THREE.MeshStandardMaterial({
     map: createNaturalGroundTexture(),
     color: new THREE.Color(0xbad98c),
@@ -469,7 +469,6 @@ function buildRoyalThroneAndKeeper() {
     const goldMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, roughness: 0.32, metalness: 0.78 });
     const velvetMat = new THREE.MeshStandardMaterial({ color: 0x6b1426, roughness: 0.75, metalness: 0.05 });
 
-    // Ступенчатый круглый каменный подиум в центре
     const step1 = new THREE.Mesh(new THREE.CylinderGeometry(2.7, 2.9, 0.16, 32), darkStoneMat);
     step1.position.y = 0.06;
     step1.receiveShadow = true;
@@ -480,7 +479,6 @@ function buildRoyalThroneAndKeeper() {
     step2.receiveShadow = true;
     step2.castShadow = true;
 
-    // Бордовая ковровая дорожка вперёд от подиума
     const carpet = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.03, 3.6), velvetMat);
     carpet.position.set(0, 0.01, 2.6);
     carpet.receiveShadow = true;
@@ -492,11 +490,9 @@ function buildRoyalThroneAndKeeper() {
 
     shrine.add(step1, step2, carpet, carpetTrimL, carpetTrimR);
 
-    // Королевский трон на втором ярусе подиума (y = 0.30)
     const throne = new THREE.Group();
     throne.position.set(0, 0.30, -0.2);
 
-    // Основание и сиденье трона
     const throneBase = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.52, 1.15), darkStoneMat);
     throneBase.position.set(0, 0.26, 0);
     throneBase.castShadow = true;
@@ -506,7 +502,6 @@ function buildRoyalThroneAndKeeper() {
     cushion.position.set(0, 0.56, 0.04);
     cushion.castShadow = true;
 
-    // Высокая готическая спинка трона
     const backSlab = new THREE.Mesh(new THREE.BoxGeometry(1.28, 2.15, 0.22), darkStoneMat);
     backSlab.position.set(0, 1.32, -0.45);
     backSlab.castShadow = true;
@@ -514,7 +509,6 @@ function buildRoyalThroneAndKeeper() {
     const backVelvet = new THREE.Mesh(new THREE.BoxGeometry(0.96, 1.65, 0.06), velvetMat);
     backVelvet.position.set(0, 1.32, -0.33);
 
-    // Остроконечный королевский фронтон спинки + золотой шпиль
     const gable = new THREE.Mesh(new THREE.ConeGeometry(0.76, 0.72, 4), trimStoneMat);
     gable.position.set(0, 2.72, -0.45);
     gable.rotation.y = Math.PI / 4;
@@ -523,7 +517,6 @@ function buildRoyalThroneAndKeeper() {
     const spire = new THREE.Mesh(new THREE.OctahedronGeometry(0.14, 0), goldMat);
     spire.position.set(0, 3.12, -0.45);
 
-    // Подлокотники и боковые колонны с золотыми навершиями
     [-0.64, 0.64].forEach(sx => {
         const arm = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.78, 1.05), trimStoneMat);
         arm.position.set(sx, 0.42, 0.04);
@@ -546,7 +539,6 @@ function buildRoyalThroneAndKeeper() {
     shrine.add(throne);
 
     // === МАЛЕНЬКАЯ ДЕВОЧКА С ЧЁЛКОЙ — ХОЗЯЙКА КЛАДБИЩА ===
-    // Верх подушки трона находится на y = 0.30 + 0.63 = 0.93, ставим фигурку на y = 0.985, чтобы сидела строго поверх подушки
     const girl = new THREE.Group();
     girl.position.set(0, 0.985, 0.16);
     girl.scale.set(1.12, 1.12, 1.12);
@@ -572,11 +564,10 @@ function buildRoyalThroneAndKeeper() {
         roughness: 0.62
     });
 
-    // 1. Сидячая часть брюк ровно на поверхности бархатной подушки
     const hipCurve = [
         new THREE.Vector2(0.001, 0.0),
-        new THREE.Vector2(0.15,  0.015),
-        new THREE.Vector2(0.17,  0.07),
+        new THREE.Vector2(0.15, 0.015),
+        new THREE.Vector2(0.17, 0.07),
         new THREE.Vector2(0.155, 0.13),
         new THREE.Vector2(0.001, 0.14)
     ];
@@ -601,7 +592,6 @@ function buildRoyalThroneAndKeeper() {
         girl.add(thigh);
     });
 
-    // 2. Дышащий торс в сером приталенном пиджаке
     const chestGroup = new THREE.Group();
     chestGroup.position.set(0, 0.12, -0.02);
 
@@ -619,7 +609,6 @@ function buildRoyalThroneAndKeeper() {
     jacket.castShadow = true;
     chestGroup.add(jacket);
 
-    // Аккуратная белая вставка рубашки в вырезе пиджака (прилегает к груди, не торчит)
     const shirtFront = new THREE.Mesh(
         new THREE.CylinderGeometry(0.055, 0.015, 0.18, 12),
         whiteMat
@@ -640,24 +629,21 @@ function buildRoyalThroneAndKeeper() {
     collar.rotation.x = Math.PI / 2 + 0.2;
     collar.position.set(0, 0.365, 0.005);
 
-    // Пуговицы на пиджаке
     [0.14, 0.09].forEach(by => {
         const btnMesh = new THREE.Mesh(new THREE.SphereGeometry(0.010, 8, 8), goldMat);
         btnMesh.position.set(0, by, 0.126);
         chestGroup.add(btnMesh);
     });
 
-    // Шея
     const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.052, 0.11, 14), skinMat);
     neck.position.set(0, 0.40, 0.0);
     chestGroup.add(shirtFront, lapelL, lapelR, collar, neck);
 
-    // 3. Плавные изогнутые рукава пиджака и кисти рук
     [-1, 1].forEach(side => {
         const armCurve = new THREE.CatmullRomCurve3([
             new THREE.Vector3(side * 0.16, 0.32, -0.01),
-            new THREE.Vector3(side * 0.21, 0.21,  0.04),
-            new THREE.Vector3(side * 0.19, 0.11,  0.14)
+            new THREE.Vector3(side * 0.21, 0.21, 0.04),
+            new THREE.Vector3(side * 0.19, 0.11, 0.14)
         ]);
         const sleeveGeo = new THREE.TubeGeometry(armCurve, 14, 0.042, 12, false);
         const sleeve = new THREE.Mesh(sleeveGeo, suitGreyMat);
@@ -678,7 +664,6 @@ function buildRoyalThroneAndKeeper() {
     });
     girl.add(chestGroup);
 
-    // 4. Брючины от колена вниз (свободно свисают перед троном) и белые кроссовки
     const leftLegPivot = new THREE.Group();
     leftLegPivot.position.set(-0.092, 0.068, 0.29);
     const rightLegPivot = new THREE.Group();
@@ -692,8 +677,8 @@ function buildRoyalThroneAndKeeper() {
             new THREE.Vector2(0.001, -0.31),
             new THREE.Vector2(0.048, -0.30),
             new THREE.Vector2(0.054, -0.15),
-            new THREE.Vector2(0.058,  0.0),
-            new THREE.Vector2(0.001,  0.01)
+            new THREE.Vector2(0.058, 0.0),
+            new THREE.Vector2(0.001, 0.01)
         ];
         const trouserLeg = new THREE.Mesh(new THREE.LatheGeometry(calfProfile, 16), suitGreyMat);
         trouserLeg.position.set(0, 0, 0.01);
@@ -730,7 +715,6 @@ function buildRoyalThroneAndKeeper() {
     });
     girl.add(leftLegPivot, rightLegPivot);
 
-    // 5. Более изящная голова с текстурированным лицом и единой плавной причёской
     const headGroup = new THREE.Group();
     headGroup.position.set(0, 0.66, -0.01);
 
@@ -740,18 +724,16 @@ function buildRoyalThroneAndKeeper() {
     head.castShadow = true;
     headGroup.add(head);
 
-    // Аккуратный носик
     const nose = new THREE.Mesh(new THREE.SphereGeometry(0.010, 10, 10), skinMat);
     nose.scale.set(0.85, 0.72, 1.05);
     nose.position.set(0, -0.036, 0.181);
     headGroup.add(nose);
 
-    // Цельный плавный объём каре с мягким контуром (без толстых прядей и лент поверх лица)
     const bobPts = [
-        new THREE.Vector2(0.001,  0.225),
-        new THREE.Vector2(0.125,  0.206),
-        new THREE.Vector2(0.192,  0.132),
-        new THREE.Vector2(0.204,  0.020),
+        new THREE.Vector2(0.001, 0.225),
+        new THREE.Vector2(0.125, 0.206),
+        new THREE.Vector2(0.192, 0.132),
+        new THREE.Vector2(0.204, 0.020),
         new THREE.Vector2(0.198, -0.105),
         new THREE.Vector2(0.178, -0.205),
         new THREE.Vector2(0.148, -0.238)
@@ -763,7 +745,6 @@ function buildRoyalThroneAndKeeper() {
     bobHair.castShadow = true;
     headGroup.add(bobHair);
 
-    // Верхняя макушка волос с лёгким косым пробором
     const hairCrownCap = new THREE.Mesh(
         new THREE.SphereGeometry(0.201, 28, 20, 0, Math.PI * 2, 0, Math.PI * 0.44),
         hairMat
@@ -773,12 +754,11 @@ function buildRoyalThroneAndKeeper() {
     hairCrownCap.rotation.z = -0.05;
     headGroup.add(hairCrownCap);
 
-    // Аккуратная мягкая косая чёлка, прилегающая к лбу
     const bangsPts = [
-        new THREE.Vector2(0.186,  0.165),
-        new THREE.Vector2(0.195,  0.120),
-        new THREE.Vector2(0.192,  0.082),
-        new THREE.Vector2(0.182,  0.068)
+        new THREE.Vector2(0.186, 0.165),
+        new THREE.Vector2(0.195, 0.120),
+        new THREE.Vector2(0.192, 0.082),
+        new THREE.Vector2(0.182, 0.068)
     ];
     const bangsGeo = new THREE.LatheGeometry(bangsPts, 24, -Math.PI * 0.24, Math.PI * 0.50);
     const bangs = new THREE.Mesh(bangsGeo, hairMat);
@@ -788,7 +768,6 @@ function buildRoyalThroneAndKeeper() {
     bangs.castShadow = true;
     headGroup.add(bangs);
 
-    // Золотая корона Хозяйки кладбища на макушке
     const crownGroup = new THREE.Group();
     crownGroup.position.set(0, 0.228, 0.005);
     const crownBase = new THREE.Mesh(new THREE.CylinderGeometry(0.080, 0.070, 0.040, 14), goldMat);
@@ -804,7 +783,6 @@ function buildRoyalThroneAndKeeper() {
     girl.add(headGroup);
     shrine.add(girl);
 
-    // 4 каменных фонаря по углам площадки трона
     [[-2.2, -1.8], [2.2, -1.8], [-2.2, 2.2], [2.2, 2.2]].forEach(([lx, lz]) => {
         const post = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.11, 1.9, 8), darkStoneMat);
         post.position.set(lx, 0.95, lz);
@@ -858,7 +836,6 @@ function buildSlotObject() {
     stele.castShadow = true;
     stele.receiveShadow = true;
 
-    // Цветник перед стелой
     const fb = new THREE.Group();
     const bL = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.14, 1.05), curbMat);
     bL.position.set(-0.42, 0.07, 0.34);
@@ -873,15 +850,16 @@ function buildSlotObject() {
     mon.add(ped, stele, fb);
     cell.add(mon);
 
-    // Оградка
     const fence = new THREE.Group();
     const w = 1.44, d = 2.26, h = 0.56;
     const r1 = new THREE.Mesh(new THREE.BoxGeometry(w, 0.045, 0.045), fenceMat);
     r1.position.set(0, h, -d / 2);
-    const r2 = r1.clone(); r2.position.z = d / 2;
+    const r2 = r1.clone();
+    r2.position.z = d / 2;
     const r3 = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.045, d), fenceMat);
     r3.position.set(-w / 2, h, 0);
-    const r4 = r3.clone(); r4.position.x = w / 2;
+    const r4 = r3.clone();
+    r4.position.x = w / 2;
     fence.add(r1, r2, r3, r4);
     [[-w / 2, -d / 2], [w / 2, -d / 2], [-w / 2, d / 2], [w / 2, d / 2]].forEach(([px, pz]) => {
         const p = new THREE.Mesh(new THREE.BoxGeometry(0.05, h, 0.05), fenceMat);
@@ -901,7 +879,6 @@ for (let i = 0; i < MAX_SLOTS; i++) {
     slotPool.push(buildSlotObject());
 }
 
-// Генерация координат по всему острову с исключением центральной зоны трона (r >= 4.8) и ковровой дорожки
 function generateDepartmentCoords(count) {
     const rand = mulberry32(20261203);
     const pts = [];
@@ -914,7 +891,6 @@ function generateDepartmentCoords(count) {
             const x = Math.cos(ang) * r;
             const z = Math.sin(ang) * r;
 
-            // Не перекрываем ковровую дорожку спереди от трона
             if (z > 0.5 && z < 5.0 && Math.abs(x) < 1.35) continue;
 
             let ok = true;
@@ -953,7 +929,6 @@ function createTreeObject(variantIndex) {
 
     const mat = variantIndex % 2 === 0 ? crownGreenMat : crownOliveMat;
     if (variantIndex % 3 === 0) {
-        // Коническая туя / ель
         const c1 = new THREE.Mesh(new THREE.ConeGeometry(0.68, 1.55, 10), mat);
         c1.position.y = 1.45;
         c1.castShadow = true;
@@ -962,7 +937,6 @@ function createTreeObject(variantIndex) {
         c2.castShadow = true;
         g.add(c1, c2);
     } else {
-        // Лиственная крона из сглаженных сфер
         const mainCrown = new THREE.Mesh(new THREE.DodecahedronGeometry(0.85, 1), mat);
         mainCrown.scale.set(1.05, 0.92, 1.05);
         mainCrown.position.y = 1.58;
@@ -1073,7 +1047,6 @@ function updateMonthlyNature(sheetLabel, activeSlotCoords, activeSlotCount, norm
 
     const isSafeSpot = (x, z, minObjDist, minCenterDist) => {
         if (Math.hypot(x, z) < minCenterDist) return false;
-        // Оставляем свободной ковровую дорожку и обзор перед троном
         if (z > 0.2 && z < 6.2 && Math.abs(x) < 1.8) return false;
         if (Math.hypot(x, z) > GROUND_RADIUS * 0.9) return false;
         for (let i = 0; i < activeSlotCount; i++) {
@@ -1085,7 +1058,6 @@ function updateMonthlyNature(sheetLabel, activeSlotCoords, activeSlotCount, norm
 
     const placedProps = [];
 
-    // 1. Деревья (12..24 шт. в зависимости от месяца)
     const activeTrees = 12 + Math.floor(rand() * (MAX_TREES - 11));
     for (let i = 0; i < MAX_TREES; i++) {
         const tr = treePool[i];
@@ -1116,7 +1088,6 @@ function updateMonthlyNature(sheetLabel, activeSlotCoords, activeSlotCount, norm
         }
     }
 
-    // 2. Кусты (16..34 шт. в зависимости от месяца)
     const activeBushes = 16 + Math.floor(rand() * (MAX_BUSHES - 15));
     for (let i = 0; i < MAX_BUSHES; i++) {
         const bs = bushPool[i];
@@ -1147,7 +1118,6 @@ function updateMonthlyNature(sheetLabel, activeSlotCoords, activeSlotCount, norm
         }
     }
 
-    // 3. Птицы (5..12 шт., активнее появляются при нормальном/высоком выполнении плана)
     const activeBirds = Math.min(MAX_BIRDS, 4 + Math.floor(rand() * 5) + Math.round(normP * 3));
     for (let i = 0; i < MAX_BIRDS; i++) {
         const bp = birdPool[i];
@@ -1166,7 +1136,6 @@ function updateMonthlyNature(sheetLabel, activeSlotCoords, activeSlotCount, norm
         }
     }
 
-    // 4. Облака (8..18 шт. высоко над участком)
     const activeClouds = 8 + Math.floor(rand() * (MAX_CLOUDS - 7));
     const cloudTint = new THREE.Color(0x64748b).lerp(new THREE.Color(0xffffff), Math.max(0.35, normP));
     for (let i = 0; i < MAX_CLOUDS; i++) {
@@ -1259,13 +1228,13 @@ function createGhostMesh() {
 
     const pts = [
         new THREE.Vector2(0.001, 0.76),
-        new THREE.Vector2(0.11,  0.74),
-        new THREE.Vector2(0.19,  0.67),
-        new THREE.Vector2(0.23,  0.56),
-        new THREE.Vector2(0.22,  0.43),
-        new THREE.Vector2(0.25,  0.28),
-        new THREE.Vector2(0.30,  0.14),
-        new THREE.Vector2(0.34,  0.04)
+        new THREE.Vector2(0.11, 0.74),
+        new THREE.Vector2(0.19, 0.67),
+        new THREE.Vector2(0.23, 0.56),
+        new THREE.Vector2(0.22, 0.43),
+        new THREE.Vector2(0.25, 0.28),
+        new THREE.Vector2(0.30, 0.14),
+        new THREE.Vector2(0.34, 0.04)
     ];
     const shroud = new THREE.Mesh(new THREE.LatheGeometry(pts, 24), ghostMat);
     shroud.renderOrder = 1;
@@ -1328,7 +1297,6 @@ function applyDepartmentToScene(managersList) {
     let avgSum = 0;
     let avgCount = 0;
 
-    // Собираем индивидуальные карточки объектов всех менеджеров
     const items = [];
     activeMgrs.forEach(m => {
         const monF = Math.max(0, Math.round(Number(m.monumentsFact) || 0));
@@ -1385,7 +1353,6 @@ function applyDepartmentToScene(managersList) {
         }
     }
 
-    // Призраки всех непрозвоненных душ отдела
     const rand = mulberry32(998877);
     const ghostCount = Math.min(MAX_GHOSTS, totalUncalled);
     for (let i = 0; i < MAX_GHOSTS; i++) {
@@ -1410,7 +1377,6 @@ function applyDepartmentToScene(managersList) {
         }
     }
 
-    // Обновление HUD-карточки и атмосферы
     const deptPct = totalMonPlan > 0 ? Math.round((totalMonFact / totalMonPlan) * 100) : 0;
     const normP = Math.max(0, Math.min(1, deptPct / 100));
 
@@ -1564,11 +1530,10 @@ function animate() {
     requestAnimationFrame(animate);
     tick += 0.01;
 
-    // Лёгкое живое движение Хозяйки кладбища на троне (покачивание ногами, дыхание, моргание и повороты головы)
     keeperRig.leftLegPivot.rotation.x = Math.sin(tick * 2.2) * 0.15;
     keeperRig.rightLegPivot.rotation.x = Math.sin(tick * 2.2 + Math.PI) * 0.15;
     keeperRig.chestGroup.position.y = 0.12 + Math.sin(tick * 2.6) * 0.006;
-    // Периодическое естественное моргание каждые ~4 секунды
+
     const blinkCycle = (tick * 0.32) % 1.0;
     const isBlinking = blinkCycle > 0.955;
     const targetFaceTex = isBlinking ? keeperRig.faceBlinkTex : keeperRig.faceOpenTex;
@@ -1577,7 +1542,6 @@ function animate() {
         keeperRig.faceMat.needsUpdate = true;
     }
 
-    // Полёт стайки птиц в небе над владениями
     birdPool.forEach(bp => {
         if (!bp.active) return;
         const a = tick * bp.speed * 1.8 + bp.angleOffset;
@@ -1593,7 +1557,6 @@ function animate() {
         bp.wingR.rotation.z = -flap;
     });
 
-    // Плавный дрейф облаков высоко над сценой
     cloudPool.forEach(cp => {
         if (!cp.active) return;
         const cx = cp.baseX + Math.sin(tick * cp.driftSpeed + cp.phase) * cp.driftAmp;
@@ -1602,7 +1565,6 @@ function animate() {
         cp.mat.opacity = cp.baseOpacity * (0.88 + Math.sin(tick * 1.3 + cp.phase) * 0.12);
     });
 
-    // Полёт призраков непрозвоненных душ всего отдела в пределах острова
     const maxR = GROUND_RADIUS - 1.4;
     ghostPool.forEach(gp => {
         if (!gp.active) return;
