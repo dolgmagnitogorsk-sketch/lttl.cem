@@ -5,6 +5,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz6qz3lzq61SHy7TmMYMdHf5NsSM-Kg3dCiaLy_H6ZkXrsCQCMrxGDWdNMXSU5DxzI0RQ/exec';
 const STORAGE_KEY = 'mmk_keeper_session_v1';
 const KEEPER_TOKEN = '7c91e4a2';
+const AUDIO_SRC = './Beneath_the_Ancient_Oaks.mp3';
 
 const GROUND_RADIUS = 23.5;
 const MAX_SLOTS = 240;
@@ -1551,6 +1552,63 @@ function applyDepartmentToScene(managersList) {
     document.getElementById('w-objects').textContent = `${visibleItems} участков`;
 
     updateMonthlyNature(currentSheetName, deptCoords, visibleItems, normP);
+    renderScheduleSection(activeMgrs);
+}
+
+// === СТАТУСЫ ИЗ ГРАФИКА СМЕН («КТО ГДЕ СЕГОДНЯ») ===
+function renderScheduleSection(managersList, keeperStatusObj = null) {
+    const keeperPill = document.getElementById('keeper-shift-pill');
+    const scheduleSection = document.getElementById('schedule-section');
+    const scheduleList = document.getElementById('schedule-list');
+    if (!scheduleSection || !scheduleList) return;
+
+    if (keeperPill) {
+        const kText = keeperStatusObj && (keeperStatusObj.shiftText || keeperStatusObj.text || keeperStatusObj.label);
+        if (kText) {
+            keeperPill.textContent = `📍 ${kText}`;
+            keeperPill.style.display = 'inline-flex';
+        } else {
+            keeperPill.style.display = 'none';
+        }
+    }
+
+    const rowsWithShift = (managersList || []).filter(m => m && (m.shiftText || m.shiftCode));
+    if (!rowsWithShift.length) {
+        scheduleSection.style.display = 'none';
+        return;
+    }
+
+    scheduleSection.style.display = 'block';
+    scheduleList.innerHTML = '';
+
+    rowsWithShift.forEach(m => {
+        const row = document.createElement('div');
+        row.className = 'sched-row';
+
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'sched-name';
+        nameSpan.textContent = m.name || m.id || 'Менеджер';
+        nameSpan.title = nameSpan.textContent;
+
+        const tagSpan = document.createElement('span');
+        const kind = (m.shiftKind || '').toLowerCase();
+        const code = String(m.shiftCode || '').trim().toUpperCase();
+        let tagClass = 'work';
+        if (kind === 'direct' || kind === 'yellow') {
+            tagClass = 'direct';
+        } else if (kind === 'sick' || code === 'Б') {
+            tagClass = 'sick';
+        } else if (kind === 'off' || kind === 'vacation' || ['В', 'О'].includes(code)) {
+            tagClass = 'off';
+        }
+
+        tagSpan.className = `sched-tag ${tagClass}`;
+        tagSpan.textContent = m.shiftText || code || '—';
+
+        row.appendChild(nameSpan);
+        row.appendChild(tagSpan);
+        scheduleList.appendChild(row);
+    });
 }
 
 // === ИНТЕРФЕЙС И ЗАГРУЗКА МЕСЯЦЕВ ===
@@ -1611,6 +1669,7 @@ async function loadDepartmentData(notify = true) {
             if (res.sheet) currentSheetName = res.sheet;
             syncSheetsUI(res.sheets, currentSheetName);
             applyDepartmentToScene(res.managers);
+            renderScheduleSection(res.managers, res.keeperStatus || null);
             if (notify) showToast('Обновлены владения за месяц: ' + currentSheetName);
         }
     } catch (e) {
@@ -1671,8 +1730,82 @@ document.getElementById('toggle-weather-btn').addEventListener('click', (e) => {
     e.target.textContent = weatherCollapsed ? 'Открыть ▲' : 'Скрыть ▼';
 });
 
+let scheduleCollapsed = true;
+const toggleScheduleBtn = document.getElementById('toggle-schedule-btn');
+if (toggleScheduleBtn) {
+    toggleScheduleBtn.addEventListener('click', () => {
+        scheduleCollapsed = !scheduleCollapsed;
+        const listEl = document.getElementById('schedule-list');
+        const arrowEl = document.getElementById('schedule-arrow');
+        if (listEl) listEl.style.display = scheduleCollapsed ? 'none' : 'flex';
+        if (arrowEl) arrowEl.textContent = scheduleCollapsed ? '▼' : '▲';
+    });
+}
+
 document.getElementById('hide-all-btn').addEventListener('click', () => document.body.classList.add('hud-hidden'));
 document.getElementById('restore-ui-btn').addEventListener('click', () => document.body.classList.remove('hud-hidden'));
+
+// === ФОНОВЫЙ ЗВУК ВЛАДЕНИЙ ХОЗЯЙКИ ===
+const bgAudio = new Audio(AUDIO_SRC);
+bgAudio.loop = true;
+bgAudio.preload = 'auto';
+bgAudio.volume = 0.25;
+
+let isAudioPlaying = false;
+let userMutedAudio = false;
+const audioBtn = document.getElementById('btn-audio');
+
+function syncAudioButton() {
+    if (!audioBtn) return;
+    audioBtn.textContent = isAudioPlaying ? '🔊 Звук' : '🔇 Звук';
+    audioBtn.classList.toggle('active', isAudioPlaying);
+}
+
+async function startKeeperAudio(manual = false) {
+    if (!manual && (isAudioPlaying || userMutedAudio)) return;
+    try {
+        if (manual) userMutedAudio = false;
+        await bgAudio.play();
+        isAudioPlaying = true;
+        syncAudioButton();
+    } catch (err) {
+        isAudioPlaying = false;
+        syncAudioButton();
+        if (manual) {
+            showToast('Не удалось воспроизвести Beneath_the_Ancient_Oaks.mp3');
+        }
+    }
+}
+
+async function toggleKeeperAudio() {
+    if (isAudioPlaying) {
+        bgAudio.pause();
+        isAudioPlaying = false;
+        userMutedAudio = true;
+        syncAudioButton();
+    } else {
+        await startKeeperAudio(true);
+    }
+}
+
+bgAudio.addEventListener('error', () => {
+    isAudioPlaying = false;
+    syncAudioButton();
+    showToast('Файл Beneath_the_Ancient_Oaks.mp3 не найден рядом с keeper.html');
+});
+
+if (audioBtn) {
+    audioBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleKeeperAudio();
+    });
+}
+
+window.addEventListener('pointerdown', () => {
+    startKeeperAudio(false);
+}, { once: true });
+
+syncAudioButton();
 
 window.addEventListener('resize', () => {
     camera.aspect = window.innerWidth / window.innerHeight;
