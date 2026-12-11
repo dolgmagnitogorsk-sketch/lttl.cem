@@ -2838,7 +2838,7 @@ function animate() {
 const bgAudio = new Audio(AUDIO_SRC);
 bgAudio.loop = true;
 bgAudio.preload = 'auto';
-bgAudio.volume = 0.25;
+bgAudio.volume = 0.15;
 
 let isAudioPlaying = false;
 let userMutedAudio = false;
