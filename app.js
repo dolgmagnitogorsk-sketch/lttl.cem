@@ -3,6 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz6qz3lzq61SHy7TmMYMdHf5NsSM-Kg3dCiaLy_H6ZkXrsCQCMrxGDWdNMXSU5DxzI0RQ/exec';
 const PROFILE_STORAGE_KEY = 'rating_3d_game_profiles_v1';
+const AUDIO_SRC = './Beneath_the_Ancient_Oaks.mp3';
 const MAX_SLOTS = 50;
 const GROUND_RADIUS = 15.5;
 
@@ -2832,6 +2833,68 @@ function animate() {
     controls.update();
     renderer.render(scene, camera);
 }
+
+// === ФОНОВЫЙ ЗВУК В ПРИЛОЖЕНИИ ===
+const bgAudio = new Audio(AUDIO_SRC);
+bgAudio.loop = true;
+bgAudio.preload = 'auto';
+bgAudio.volume = 0.25;
+
+let isAudioPlaying = false;
+let userMutedAudio = false;
+const audioBtn = document.getElementById('btn-audio') || document.getElementById('audio-btn');
+
+function syncAudioButton() {
+    if (!audioBtn) return;
+    audioBtn.textContent = isAudioPlaying ? '🔊 Звук' : '🔇 Звук';
+    audioBtn.classList.toggle('active', isAudioPlaying);
+}
+
+async function startAppAudio(manual = false) {
+    if (!manual && (isAudioPlaying || userMutedAudio)) return;
+    try {
+        if (manual) userMutedAudio = false;
+        await bgAudio.play();
+        isAudioPlaying = true;
+        syncAudioButton();
+    } catch (err) {
+        isAudioPlaying = false;
+        syncAudioButton();
+        if (manual) {
+            showToast('Не удалось воспроизвести Beneath_the_Ancient_Oaks.mp3');
+        }
+    }
+}
+
+async function toggleAppAudio() {
+    if (isAudioPlaying) {
+        bgAudio.pause();
+        isAudioPlaying = false;
+        userMutedAudio = true;
+        syncAudioButton();
+    } else {
+        await startAppAudio(true);
+    }
+}
+
+bgAudio.addEventListener('error', () => {
+    isAudioPlaying = false;
+    syncAudioButton();
+    showToast('Файл Beneath_the_Ancient_Oaks.mp3 не найден рядом со страницей');
+});
+
+if (audioBtn) {
+    audioBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleAppAudio();
+    });
+}
+
+window.addEventListener('pointerdown', () => {
+    startAppAudio(false);
+}, { once: true });
+
+syncAudioButton();
 
 hydrateManagers(SEED_MANAGERS);
 populateSelects();

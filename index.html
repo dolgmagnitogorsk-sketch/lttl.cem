@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
-        <meta name="theme-color" content="#1a1c1b">
+    <meta name="theme-color" content="#1a1c1b">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Мое кладбище">
     <link rel="manifest" href="./manifest.webmanifest">
@@ -87,10 +87,16 @@
         .btn {
             background: #2c3834; color: #fff; border: 1px solid #4f635d;
             border-radius: 8px; padding: 8px 13px; font-size: 13.5px; font-weight: 500;
-            cursor: pointer; transition: background 0.15s; min-height: 40px;
+            cursor: pointer; transition: background 0.15s, border-color 0.15s; min-height: 40px;
             white-space: nowrap;
         }
         .btn:hover { background: #3a4a45; }
+        .btn.active {
+            background: #1f4d3b;
+            border-color: #4db6ac;
+            color: #a7ffeb;
+            font-weight: 600;
+        }
         .btn.primary { background: #2e7d32; border-color: #388e3c; font-weight: 600; }
         .btn.primary:hover { background: #388e3c; }
         .btn.ideal { background: #5d4037; border-color: #ffb300; color: #ffe082; font-weight: 600; }
@@ -279,6 +285,7 @@
             <button type="button" class="btn" id="my-plot-btn">🏠 Мой участок</button>
             <button type="button" class="btn" id="reset-cam-btn">🎥 Обзор</button>
             <button type="button" class="btn" id="sync-btn">🔄 Обновить</button>
+            <button type="button" class="btn" id="btn-audio" title="Включить или выключить фоновую музыку">🔇 Звук</button>
             <button type="button" class="btn" id="toggle-weather-mobile-btn">⛅ Погода</button>
         </div>
     </div>
